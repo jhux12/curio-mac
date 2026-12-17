@@ -4,6 +4,7 @@ Same brain, memories and settings as companion.pyw. Run one or the other, not bo
 Only this computer can connect, and only with the random key in the address it opens.
 """
 import asyncio
+import base64
 import hashlib
 import json
 import os
@@ -387,7 +388,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403, {"error": "Unauthorized"})
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= (1_500_000 if self.path == "/look" else 12000):
+            if not 0 < length <= (1_500_000 if self.path == "/look" else 8_000_000 if self.path == "/transcribe" else 12000):
                 raise ValueError
             body = json.loads(self.rfile.read(length))
             if not isinstance(body, dict):
@@ -425,6 +426,28 @@ class Handler(BaseHTTPRequestHandler):
             PRESENCE["here"] = here
             mind.ROOM["visible"] = here
             return self.send(200, {"ok": True})
+        if self.path == "/transcribe":
+            key = mind.CONFIG.get("openai_api_key")
+            if not key:
+                return self.send(400, {"error": "Talking needs Chrome, Edge or Safari, or an OpenAI key in config.json."})
+            try:
+                audio = base64.b64decode(str(body.get("audio", "")), validate=True)
+            except ValueError:
+                return self.send(400, {"error": "Couldn't read the recording"})
+            kind = str(body.get("type", "audio/webm")).split(";")[0]
+            ext = {"audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "mp4", "audio/mpeg": "mp3", "audio/wav": "wav"}.get(kind, "webm")
+            for model in ("gpt-4o-mini-transcribe", "whisper-1"):
+                try:
+                    r = requests.post("https://api.openai.com/v1/audio/transcriptions",
+                                      headers={"Authorization": f"Bearer {key}"},
+                                      files={"file": (f"speech.{ext}", audio, kind)}, data={"model": model}, timeout=60)
+                    if r.status_code in (400, 404) and model != "whisper-1":
+                        continue
+                    r.raise_for_status()
+                    return self.send(200, {"text": r.json().get("text", "").strip()})
+                except requests.RequestException as e:
+                    return self.send(502, {"error": f"Couldn't understand the recording: {e}"})
+            return self.send(502, {"error": "Couldn't understand the recording"})
         if self.path == "/clientlog":
             with open(Path(mind.DIR) / "room_errors.txt", "a", encoding="utf-8") as f:
                 f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + str(body.get("error", ""))[:1500] + "\n")
