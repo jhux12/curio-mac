@@ -73,7 +73,9 @@ DEFAULT_CONFIG = {
     "think_provider": "auto",   # "auto" = Claude if a key is set, else this PC; "local" = always this PC
     "claude_daily_budget_usd": 1.0,  # Claude spending cap per day; past it, Curio uses Groq/this PC until tomorrow
     "voice_on": True,
-    "voice": "en-US-AndrewMultilingualNeural",
+    "voice": "en-US-AndrewMultilingualNeural",   # the free voice
+    "openai_api_key": "",       # optional: a more natural voice that follows Curio's feelings
+    "openai_voice": "marin",    # alloy, ash, ballad, cedar, coral, echo, fable, marin, nova, onyx, sage, shimmer, verse
     "think_model": "",          # e.g. "curio" after training; empty = automatic
     "chat_provider": "auto",    # "auto" = Claude if its key is set, then Groq, else local; "local" = never use the cloud
     "local_chat_model": "",     # local model for chatting; empty = same as thinking

@@ -144,7 +144,23 @@ class Voice:
             path = os.path.join(mind.DIR, f"voice_{n % 2}.mp3")
             n += 1
             try:
-                asyncio.run(self.edge_tts.Communicate(clean, mind.CONFIG.get("voice")).save(path))
+                if mind.CONFIG.get("openai_api_key"):
+                    try:
+                        r = mind.requests.post(
+                            "https://api.openai.com/v1/audio/speech",
+                            headers={"Authorization": f"Bearer {mind.CONFIG['openai_api_key']}"},
+                            json={"model": "gpt-4o-mini-tts", "voice": mind.CONFIG.get("openai_voice") or "marin",
+                                  "input": clean, "response_format": "mp3",
+                                  "instructions": "You are a small, curious robot companion talking to a friend. "
+                                                  "Speak naturally and casually, like a real person."},
+                            timeout=60)
+                        r.raise_for_status()
+                        with open(path, "wb") as f:
+                            f.write(r.content)
+                    except mind.requests.RequestException:
+                        asyncio.run(self.edge_tts.Communicate(clean, mind.CONFIG.get("voice")).save(path))
+                else:
+                    asyncio.run(self.edge_tts.Communicate(clean, mind.CONFIG.get("voice")).save(path))
                 music = self.pygame.mixer.music
                 music.load(path)
                 self.speaking = True

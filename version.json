@@ -1,11 +1,11 @@
 {
- "version": "1.2.7",
- "notes": "Keeps a small log (curio_log.txt) to help diagnose problems.",
+ "version": "1.3.0",
+ "notes": "New optional voice: add an OpenAI key in config.json and Curio speaks with a much more natural voice whose tone follows its feelings.",
  "files": {
-  "mind.py": "5e3ea30de6c95220fa12331afe2841af6bde1bb5947ed6a96f0b58ad794e85ce",
-  "room_server.py": "4396c810709f1c7fcafdaab6be5ae755cdd9605e0bba1fc1e5c77d92d1514594",
-  "companion.pyw": "8a19f4ff55d249890cb38ef02d15b35f4737c72a2db1fa8459f8ae445c89120b",
-  "room/room.html": "4bc0256060920e9a49416ae2bc06638b66bf49ec40ecb5bffdc2a6b7014e865b",
+  "mind.py": "c618376441e32b8318e4765238cbb2f2f8cab11c3c12da1bb2159ad6440705cf",
+  "room_server.py": "7b13abfdad1f10ebe888bfe32a05cff97ffcb18e305f56132ff097433d94aff0",
+  "companion.pyw": "269994437547706d0686ac23876a14faeaac36e71593dabd6cf113b3d9de022b",
+  "room/room.html": "fd654653d710a362d7318358d3c6cbd488c0f73479df713a307f789914593a0d",
   "setup.command": "d554f87f7074885e9601e49ccb936f3e80e9f8bd6967abd19bf934e337ec1fdf",
   "Start Curio Room.command": "6143c95b64de45e4ea3d75f6b0545ce491eeaf241ad7ac295d6a14d069f17cd5",
   "Start Companion.command": "9953c48d050203a29f38bd24092d305ffd047854629439ceb697df2da9bc1ee1",

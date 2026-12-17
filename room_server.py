@@ -79,31 +79,71 @@ def speak(text):
         VOICE_Q.put(text)
 
 
+TONE = {"joy": "happy and bright", "excitement": "excited, a little fast", "amusement": "amused, like you're holding back a laugh",
+        "pride": "quietly proud", "affection": "soft and fond", "curiosity": "curious and engaged", "content": "relaxed and easy",
+        "calm": "calm and unhurried", "sleepy": "sleepy and slow, a little drowsy", "surprise": "surprised",
+        "concern": "gentle and caring", "sadness": "a bit down, softer", "frustration": "a little frustrated",
+        "boredom": "a bit flat and bored"}
+
+
+def openai_voice(text, path):
+    """Speak with OpenAI's voice model, told how Curio feels so it comes through in the tone."""
+    e = STATE.get("emotion") or {}
+    feeling = TONE.get(e.get("name"), "relaxed and easy")
+    how = "slightly " if e.get("intensity", 0) < 0.4 else "clearly " if e.get("intensity", 0) > 0.7 else ""
+    r = requests.post(
+        "https://api.openai.com/v1/audio/speech",
+        headers={"Authorization": f"Bearer {mind.CONFIG['openai_api_key']}", "Content-Type": "application/json"},
+        json={"model": "gpt-4o-mini-tts", "voice": mind.CONFIG.get("openai_voice") or "marin", "input": clean_for_voice(text),
+              "response_format": "mp3",
+              "instructions": ("You are a small, curious robot companion talking to a friend. Speak naturally and casually, "
+                               "like a real person, not an announcer. Right now you feel " + how + feeling +
+                               "; let that come through in your tone.")},
+        timeout=60)
+    r.raise_for_status()
+    Path(path).write_bytes(r.content)
+
+
+def clean_for_voice(text):
+    clean = "".join(ch for ch in text if unicodedata.category(ch)[0] != "S")
+    return re.sub(r"[*_#`~]", "", clean).strip()
+
+
 def voice_worker():
     try:
         import edge_tts
     except ImportError:
-        PUBLIC["voice_error"] = "Voice needs edge-tts (run setup.bat)."
-        return
+        edge_tts = None
     n = 0
     while not STOP.is_set():
         try:
             text = VOICE_Q.get(timeout=0.5)
         except queue.Empty:
             continue
-        clean = "".join(ch for ch in text if unicodedata.category(ch)[0] != "S")
-        clean = re.sub(r"[*_#`~]", "", clean).strip()
+        clean = clean_for_voice(text)
         if not clean or not voice_on():
             continue
         n += 1
         path = Path(mind.DIR) / f"room_voice_{n % 4}.mp3"
-        try:
-            rate, pitch = PROSODY.get((STATE.get("emotion") or {}).get("name"), ("+0%", "+0Hz"))
-            asyncio.run(edge_tts.Communicate(clean, mind.CONFIG.get("voice"), rate=rate, pitch=pitch).save(str(path)))
+        made = False
+        if mind.CONFIG.get("openai_api_key"):
+            try:
+                openai_voice(clean, path)
+                made, PUBLIC["voice"] = True, "OpenAI " + (mind.CONFIG.get("openai_voice") or "marin")
+            except requests.RequestException as e:
+                code = getattr(getattr(e, "response", None), "status_code", "")
+                PUBLIC["voice_error"] = ("OpenAI voice: wrong key" if code == 401 else "OpenAI voice: out of credit"
+                                         if code in (402, 429) else f"OpenAI voice: {e}") + "; using the free voice"
+        if not made and edge_tts:
+            try:
+                rate, pitch = PROSODY.get((STATE.get("emotion") or {}).get("name"), ("+0%", "+0Hz"))
+                asyncio.run(edge_tts.Communicate(clean, mind.CONFIG.get("voice"), rate=rate, pitch=pitch).save(str(path)))
+                made, PUBLIC["voice"] = True, "free voice"
+            except Exception as e:
+                PUBLIC["voice_error"] = f"Voice failed: {e}"
+        if made:
             VOICE_FILES[n % 4] = path
             event("voice", "", slot=n % 4, n=n)
-        except Exception as e:
-            PUBLIC["voice_error"] = f"Voice failed: {e}"
 
 
 # how its voice changes with how it feels

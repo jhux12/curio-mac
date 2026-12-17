@@ -390,7 +390,7 @@ async function livePoll() {
     $('status').textContent = '● ' + (online ? (statusWords[d.status] || d.status || 'Awake') : 'Waking up');
     $('mode').classList.toggle('live', online);
     $('modeText').textContent = online ? 'LIVE' : 'NOT READY';
-    if (!audioBlocked && performance.now() > noteHold) $('note').textContent = d.error || (online ? ('Thinking with ' + d.thinker + ' · talking with ' + d.talker + (d.budget ? ' · Claude today: $' + (d.spent_today || 0).toFixed(2) + ' of $' + d.budget.toFixed(2) : '')) : 'Starting Curio…');
+    if (!audioBlocked && performance.now() > noteHold) $('note').textContent = d.error || (online ? ('Thinking with ' + d.thinker + ' · talking with ' + d.talker + (d.budget ? ' · Claude today: $' + (d.spent_today || 0).toFixed(2) + ' of $' + d.budget.toFixed(2) : '') + (d.voice_error ? ' · ' + d.voice_error : d.voice ? ' · voice: ' + d.voice : '')) : 'Starting Curio…');
     if (d.moods && Object.keys(d.moods).length) { moods = d.moods; renderMeters(); }
     if (typeof d.name === 'string' && d.ready && d.name !== shownName) applyName(d.name);
     if (typeof d.voice_on === 'boolean') { voiceOn = d.voice_on; showVoice(); }
