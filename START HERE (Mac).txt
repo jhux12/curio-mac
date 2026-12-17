@@ -5,11 +5,12 @@ works on its own investigations, forms likes, wishes and feelings, and remembers
 It lives in a small room you can watch, and it can talk out loud.
 
 SETUP (about 10 minutes)
-1. Double-click "setup.command".
-   - If macOS says it can't be opened because it's from an unidentified developer:
-     right-click it (or Control-click), choose Open, then click Open.
-   - If it says it doesn't have permission: open Terminal, type   bash   and a space,
-     drag setup.command into the Terminal window, and press Return.
+1. Run setup. The surest way, which always works:
+   - Open Terminal (press Command + Space, type Terminal, press Return).
+   - Type   bash   and a space, drag "setup.command" from this folder into the Terminal window,
+     and press Return.
+   (Double-clicking setup.command can also work, but macOS often blocks files from the internet
+   the first time. After setup runs once, the Curio launchers double-click normally.)
    - If Python or Ollama is missing, it opens the download page. Install it,
      then run setup.command again.
    - It will ask for the key you were given. Paste it and press Return.

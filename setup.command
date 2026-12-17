@@ -1,6 +1,9 @@
 #!/bin/bash
 # Curio setup for Mac. Double-click this file (if macOS blocks it: right-click it, choose Open, then Open).
 cd "$(dirname "$0")" || exit 1
+# Let macOS open Curio's launchers normally from now on (this folder only).
+xattr -dr com.apple.quarantine . 2>/dev/null
+chmod +x ./*.command 2>/dev/null
 clear
 echo
 echo "  === Curio setup ==="
