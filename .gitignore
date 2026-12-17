@@ -1,0 +1,6 @@
+config.json
+mind/
+backups/
+VERSION
+__pycache__/
+*.gguf

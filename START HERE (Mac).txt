@@ -1,0 +1,28 @@
+CURIO: a little AI that lives on your Mac
+
+Curio is always awake. It thinks on its own, reads tech news, makes up riddles and stories,
+works on its own investigations, forms likes, wishes and feelings, and remembers you.
+It lives in a small room you can watch, and it can talk out loud.
+
+SETUP (about 10 minutes)
+1. Double-click "setup.command".
+   - If macOS says it can't be opened because it's from an unidentified developer:
+     right-click it (or Control-click), choose Open, then click Open.
+   - If it says it doesn't have permission: open Terminal, type   bash   and a space,
+     drag setup.command into the Terminal window, and press Return.
+   - If Python or Ollama is missing, it opens the download page. Install it,
+     then run setup.command again.
+   - It will ask for the key you were given. Paste it and press Return.
+2. Curio's room opens in your browser. A Terminal window stays open too.
+   Leave it open: that window IS Curio. Close it to turn Curio off.
+3. Click anywhere on the page once so Curio is allowed to talk out loud.
+
+EVERY TIME AFTER
+- Double-click "Start Curio Room.command".
+
+GOOD TO KNOW
+- Curio starts out not knowing anything about you, not even its own name. Just talk to it.
+- Everything it remembers stays on this Mac, in the "mind" folder.
+  Delete that folder to start Curio over from scratch.
+- "Check for updates" at the top of the room gets new versions.
+- If something breaks, the Terminal window says what. Send a screenshot.

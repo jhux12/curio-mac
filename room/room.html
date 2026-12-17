@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Curio</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#0c0e16;--panel:#121522;--line:#28283d;--ink:#eef0ff;--muted:#9297b4;--purple:#b38aff;--cyan:#63e6ed} body{margin:0;background:radial-gradient(ellipse at 25% 0,#1c1730 0,transparent 42%),var(--bg);color:var(--ink);font:14px/1.45 'Segoe UI',system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;color:inherit;background:#191c2a;border:1px solid var(--line);border-radius:10px;padding:10px 14px}button:hover{background:#26243a;border-color:#7862b0}button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}button:disabled{opacity:.45;cursor:default}.app{max-width:1600px;margin:auto;padding:22px 26px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:45px;height:45px;display:grid;place-items:center;border:1px solid #584181;border-radius:14px;background:#211a35;color:#c99aff;font-size:36px;line-height:1}.brand b{font-size:21px;letter-spacing:-.8px}.brand small,.muted{color:var(--muted);font-size:12px}.mode{font-size:12px;font-weight:650;display:flex;align-items:center;gap:8px}.dot{height:8px;width:8px;background:#eab66d;border-radius:50%;box-shadow:0 0 10px #eab66d88}.mode.live .dot{background:var(--cyan);box-shadow:0 0 10px #63e6ed88}.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(330px,1fr);gap:18px;align-items:stretch}.panel{border:1px solid var(--line);background:var(--panel);border-radius:18px;overflow:hidden;min-width:0}.roomhead{padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}.eyebrow{font-size:10px;letter-spacing:1.6px;font-weight:750;color:var(--muted);text-transform:uppercase}.roomhead strong{font-size:16px}.pill{font-size:11px;border:1px solid #41415d;background:#1c2031;border-radius:20px;padding:5px 10px;color:#c6c8e2;white-space:nowrap}.stage{position:relative;background:#100e20;overflow:hidden}.stage svg{display:block;width:100%;height:auto;user-select:none}.roomlabel{position:absolute;left:14px;top:13px;background:#101323d9;border:1px solid #3c395a;border-radius:9px;padding:7px 10px;pointer-events:none;font-size:11px;max-width:65%}.roomlabel b{color:var(--cyan);display:block;font-size:13px}.tip{position:absolute;bottom:10px;left:12px;color:#adb3ca;font-size:10px;background:#101323c9;padding:5px 8px;border-radius:7px;pointer-events:none}.actions{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px}.actions button{flex:1;min-width:88px;padding:10px 8px;font-size:12px;white-space:nowrap}.actions button.active{border-color:#a779e9;background:#31234d;color:#e1ceff}.actions button span{display:block;font-size:17px;color:var(--purple);line-height:1.2;margin-bottom:5px}.roomfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 16px 15px;color:var(--muted);font-size:11px}.roomfoot label{cursor:pointer;display:flex;align-items:center;gap:7px}input[type=checkbox]{accent-color:#a779e9}.right{display:flex;flex-direction:column}.profile{padding:20px 19px 16px;border-bottom:1px solid var(--line)}.profiletop{display:flex;align-items:center;justify-content:space-between;gap:12px}.profiletop h1{font-size:25px;margin:0;letter-spacing:-1px}.status{color:var(--cyan);font-size:12px}.meters{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:17px}.meterhead{display:flex;justify-content:space-between;font-size:11px;color:#bfc3dd;margin-bottom:6px}.track{height:5px;border-radius:8px;background:#292b40;overflow:hidden}.fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#8e59e5,#cba1ff);transition:width .4s}.fill.cyan{background:linear-gradient(90deg,#347eac,#61e8ea)}.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}.tabs button{flex:1;background:transparent;border:0;border-radius:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 4px;font-size:12px}.tabs button.active{border-bottom-color:var(--purple);color:var(--ink)}.view{padding:15px;display:none;min-height:245px;height:350px;overflow:auto;scrollbar-color:#44415e transparent}.view.active{display:block}.bubble{display:flex;gap:9px;margin-bottom:17px;align-items:flex-start}.avatar{width:29px;height:29px;border-radius:10px;background:#2c2146;color:#d6b0ff;display:grid;place-items:center;font-size:20px;flex-shrink:0}.bubble.you .avatar{background:#203949;color:#85deed;font-size:12px}.bubble b{font-size:12px}.time{color:var(--muted);font-size:10px;margin-left:7px}.body{margin-top:5px;color:#d6d9eb;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.composer{margin-top:auto;padding:12px 15px 15px;border-top:1px solid var(--line)}.composer form{display:flex;gap:8px}.composer input{min-width:0;flex:1;border:1px solid #45405c;border-radius:10px;background:#10131e;padding:12px;color:var(--ink)}.send{background:#8c60d5;border-color:#a47ae9;color:white;font-weight:650}.note{margin-top:8px;font-size:10px;color:var(--muted)}.card{padding:13px;border:1px solid #2e3047;background:#171a28;border-radius:11px;margin-bottom:10px}.card strong{display:block;font-size:13px;margin-bottom:5px}.card p{margin:0;color:var(--muted);font-size:12px}.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px;color:var(--muted);font-size:11px}.bottom button{padding:6px 10px;font-size:11px}.station{cursor:pointer}.station:hover .station-ring,.station:focus .station-ring{stroke:#c7acff;stroke-width:3;opacity:1}.station-ring{fill:#ad85ff12;stroke:#a594d7;stroke-width:1.5;stroke-dasharray:5 5;opacity:.55}.station:focus{outline:none}.blink{transform-box:fill-box;transform-origin:center;animation:blink 6s infinite}.walking #leftLeg{animation:stride .55s ease-in-out infinite alternate}.walking #rightLeg{animation:stride .55s ease-in-out infinite alternate-reverse}.walking #leftArm{animation:swing .55s ease-in-out infinite alternate-reverse}.walking #rightArm{animation:swing .55s ease-in-out infinite alternate}.limb{transform-box:fill-box;transform-origin:center 10%}.walking #bob{animation:bob .28s ease-in-out infinite alternate}#bob{animation:breathe 3s ease-in-out infinite}#sleepFace,#happyFace,#thinkFace,#book,#gamepad,#zzz,#thoughtFx{display:none}.sleeping #sleepFace,.sleeping #zzz,.playing #happyFace,.talking #happyFace,.reading #book,.playing #gamepad,.thinking #thinkFace,.thinking #thoughtFx,.researching #thinkFace,.researching #thoughtFx{display:block}.sleeping #normalFace,.playing #normalFace,.talking #normalFace,.thinking #normalFace,.researching #normalFace{display:none}.sleeping #bob{animation:breathe 4s ease-in-out infinite}.talking #mouthHappy{animation:talk .25s alternate infinite;transform-box:fill-box;transform-origin:center}.sleeping #leftLeg,.sleeping #rightLeg{transform:rotate(-25deg)}.float{animation:float 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.stars{animation:twinkle 4s ease-in-out infinite alternate}.rain{animation:rain 2s linear infinite}.paused *{animation-play-state:paused!important}@keyframes blink{0%,45%,48%,100%{transform:scaleY(1)}46.5%{transform:scaleY(.07)}}@keyframes stride{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}@keyframes swing{from{transform:rotate(-15deg)}to{transform:rotate(15deg)}}@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}@keyframes breathe{50%{transform:translateY(-3px)}}@keyframes float{50%{transform:translateY(-8px)}}@keyframes twinkle{from{opacity:.5}to{opacity:1}}@keyframes rain{to{transform:translateY(28px)}}@keyframes talk{from{transform:scaleY(.4)}to{transform:scaleY(1.5)}}@media(max-width:900px){.grid{grid-template-columns:1fr}.app{padding:12px}.view{height:300px}.top{margin-bottom:14px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.goal{margin:14px 0 0;padding:12px 13px;border:1px solid #4a3567;background:linear-gradient(180deg,#1b1530,#151324);border-radius:13px;display:none}.goal.on{display:block}.goal .gt{display:flex;align-items:center;gap:8px;color:#e58cff;font-weight:650;font-size:12px;letter-spacing:.3px}.goal .gname{margin:6px 0 9px;font-size:13px;color:#eae3ff}.goal .gbar{display:flex;align-items:center;gap:10px}.goal .gtrack{flex:1;height:7px;border-radius:9px;background:#2b2440;overflow:hidden}.goal .gfill{height:100%;width:0;background:linear-gradient(90deg,#c13cff,#ff6be6);box-shadow:0 0 12px #e05cff;transition:width .6s}.goal .gpct{font-size:12px;color:#cfc6ea;min-width:34px;text-align:right}.goal .gsofar{margin-top:8px;font-size:11.5px;color:#a9a3c6}.goal .gsofar b{color:#7fe3ee;font-weight:600}
+.voicebtn{font-size:12px;padding:7px 11px;border-radius:20px}.voicebtn.on{border-color:#5fd9e6;color:#bff6fb}.stage.night .nightveil{opacity:.55}.nightveil{opacity:0;transition:opacity 2s;pointer-events:none}.book{cursor:help}.book:hover{filter:brightness(1.4)}.deco{cursor:help}.deco:hover{filter:brightness(1.3)}.voiced #mouthHappy{animation:none!important}#sadFace,#surpriseFace,#frustratedFace,#loveFace{display:none}.face-on #normalFace,.face-on #happyFace,.face-on #thinkFace,.face-on #sleepFace{display:none!important}.face-on.face-happy #happyFace,.face-on.face-think #thinkFace,.face-on.face-sleep #sleepFace,.face-on.face-normal #normalFace,.face-on.face-sad #sadFace,.face-on.face-surprise #surpriseFace,.face-on.face-frustrated #frustratedFace,.face-on.face-love #loveFace{display:block!important}.feelrow{margin-top:8px;font-size:12px;color:#d9c8ff;display:none}.feelrow.on{display:block}.feelrow b{color:#ff8ae2;font-weight:650}#emoFx{animation:float 2.5s ease-in-out infinite}
+</style></head><body><main class="app"><header class="top"><div class="brand"><div class="logo">∞</div><div><b>Curio</b><br><small>Companion · always awake</small></div></div><div style="display:flex;gap:12px;align-items:center"><button class="voicebtn" id="updbtn" type="button" hidden>⟳ Check for updates</button><button class="voicebtn" id="voicebtn" type="button" hidden>🔈 Voice off</button><div class="mode" id="mode"><span class="dot"></span><span id="modeText">DEMO · NOT CONNECTED</span></div></div></header>
+<div class="grid"><section class="panel"><div class="roomhead"><div><div class="eyebrow">Virtual habitat</div><strong id="roomtitle">Curio’s room</strong></div><div id="clock" class="pill">Local time</div></div><div class="stage" id="stage"><svg id="scene" viewBox="0 0 1000 650" role="img" aria-label="Animated cartoon robot in a neon-lit virtual room">
+<defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#26203e"/><stop offset="1" stop-color="#161a30"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#333149"/><stop offset="1" stop-color="#181b2e"/></linearGradient><linearGradient id="side" x2="1" y2="0"><stop stop-color="#181729"/><stop offset="1" stop-color="#25203a"/></linearGradient><linearGradient id="glass" x2=".2" y2="1"><stop stop-color="#0b1835"/><stop offset="1" stop-color="#45315e"/></linearGradient><linearGradient id="shell" x2=".85" y2="1"><stop stop-color="#f1eaff"/><stop offset=".47" stop-color="#b6a8d9"/><stop offset="1" stop-color="#68618f"/></linearGradient><linearGradient id="face" x2=".2" y2="1"><stop stop-color="#252342"/><stop offset="1" stop-color="#090f1e"/></linearGradient><linearGradient id="eye" x2="0" y2="1"><stop stop-color="#ac7aff"/><stop offset="1" stop-color="#57eafa"/></linearGradient><linearGradient id="desk" x2="0" y2="1"><stop stop-color="#615078"/><stop offset="1" stop-color="#332a4a"/></linearGradient><radialGradient id="lamp"><stop stop-color="#fff2be"/><stop offset=".8" stop-color="#ffc37e"/><stop offset="1" stop-color="#d68068"/></radialGradient><radialGradient id="rug"><stop stop-color="#543764"/><stop offset="1" stop-color="#30263f"/></radialGradient><filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="soft"><feGaussianBlur stdDeviation="10"/></filter><clipPath id="windowClip"><rect x="735" y="47" width="191" height="220" rx="8"/></clipPath></defs>
+<!-- Architecture -->
+<rect width="1000" height="650" fill="#131626"/><path d="M0 0H1000V360H0Z" fill="url(#wall)"/><path d="M0 0L88 46V335L0 400Z" fill="url(#side)"/><path d="M1000 0L950 46V335L1000 400Z" fill="#15172a"/><path d="M88 335H950L1000 408V650H0V408Z" fill="url(#floor)"/><path d="M88 335H950" stroke="#a66cfa" stroke-width="3" opacity=".6" filter="url(#glow)"/>
+<g stroke="#534966" stroke-width="1" opacity=".45"><path d="M0 435H1000M0 507H1000M0 588H1000"/><path d="M180 335L0 650M340 335L235 650M500 335V650M660 335L765 650M820 335L1000 650"/></g><ellipse cx="535" cy="421" rx="320" ry="28" fill="#9257f0" opacity=".13" filter="url(#soft)"/><ellipse cx="850" cy="456" rx="120" ry="35" fill="#4ddaf8" opacity=".11" filter="url(#soft)"/>
+<!-- Window and rain -->
+<rect x="727" y="39" width="207" height="236" rx="12" fill="#131727" stroke="#49c7e9" stroke-width="2" filter="url(#glow)"/><g clip-path="url(#windowClip)"><rect x="735" y="47" width="191" height="220" fill="url(#glass)"/><circle cx="870" cy="86" r="26" fill="#e5ddff" opacity=".85"/><g fill="#14162e"><path d="M735 220V145H763V178H781V123H810V165H830V139H859V191H885V151H913V220Z"/><path d="M735 240V198H756V181H780V207H806V174H829V193H850V179H873V205H898V185H926V267H735Z" fill="#22243e"/></g><g fill="#c9a3ff" opacity=".65" class="stars"><path d="M746 158h5v5h-5zm44-19h5v5h-5zm0 20h5v5h-5zm49 1h5v5h-5zm66 2h5v5h-5zm-48 47h5v5h-5zm-48-18h5v5h-5zm-45 20h5v5h-5zm139-2h5v5h-5z"/></g><g class="rain" stroke="#b9d6ff" opacity=".25" stroke-width="1.5"><path d="M750 30l-7 22m40-12l-7 22m53-27l-7 22m56-12l-7 22m42-30l-7 22M771 92l-7 22m38-5l-7 22m51-16l-7 22m70-20l-7 22M747 146l-7 22m47 20l-7 22m57-36l-7 22m56-20l-7 22m43-16l-7 22"/></g></g><path d="M830 46V267M735 156H926" stroke="#1b2238" stroke-width="6"/>
+<!-- Bookcase -->
+<rect x="105" y="82" width="173" height="270" rx="9" fill="#171829" stroke="#554267" stroke-width="3"/><rect x="117" y="95" width="149" height="244" rx="4" fill="#232033"/><g fill="#4b3e61"><rect x="111" y="155" width="161" height="8" rx="3"/><rect x="111" y="228" width="161" height="8" rx="3"/><rect x="111" y="300" width="161" height="8" rx="3"/></g><g stroke="#d28aff" stroke-width="2" opacity=".75" filter="url(#glow)"><path d="M118 163H264M118 236H264"/></g><g><rect x="125" y="113" width="16" height="42" rx="2" fill="#7865b3"/><rect x="145" y="121" width="19" height="34" rx="2" fill="#4e91a4"/><rect x="169" y="106" width="14" height="49" rx="2" fill="#aa7196"/><path d="M188 153l14-40 13 5-14 38z" fill="#b59a67"/><rect x="218" y="122" width="20" height="33" rx="2" fill="#615b8b"/><path d="M130 125h7m12 6h11m13-14h6m44 14h9" stroke="#d8c7df" opacity=".6"/></g><g><rect x="136" y="181" width="53" height="42" rx="6" fill="#121a2c" stroke="#6a76ab"/><circle cx="162" cy="202" r="13" stroke="#af84ff" fill="#40315e"/><ellipse cx="162" cy="202" rx="18" ry="6" transform="rotate(-25 162 202)" fill="none" stroke="#7cddec"/><rect x="209" y="181" width="38" height="43" rx="4" fill="#3e3453"/><text x="228" y="209" fill="#bb9cf4" font-size="26" text-anchor="middle">∞</text></g><g fill="#5f5987"><rect x="125" y="253" width="90" height="12" rx="3"/><rect x="137" y="269" width="102" height="12" rx="3" fill="#775c9b"/><rect x="123" y="285" width="91" height="12" rx="3" fill="#477e8d"/></g><rect x="132" y="316" width="120" height="16" rx="4" fill="#353048"/>
+<g id="bookLayer"></g>
+<!-- Plant -->
+<g transform="translate(54 316)"><ellipse cx="0" cy="44" rx="33" ry="9" fill="#171625"/><path d="M-20 8H20L14 43H-14Z" fill="#7f6c96"/><path d="M0 10V-65M-4-8l-29-34M3-18l25-34M0-37l-20-27" stroke="#4c977f" stroke-width="4" fill="none"/><g fill="#6fb79a"><ellipse cx="-22" cy="-46" rx="10" ry="21" transform="rotate(-42 -22 -46)"/><ellipse cx="22" cy="-46" rx="10" ry="20" transform="rotate(40 22 -46)"/><ellipse cx="-7" cy="-63" rx="10" ry="23" transform="rotate(-12 -7 -63)"/><ellipse cx="7" cy="-26" rx="10" ry="18" transform="rotate(46 7 -26)"/></g></g>
+<!-- Wall sign / shelves -->
+<rect x="345" y="58" width="248" height="99" rx="17" fill="#231c36" stroke="#49345f"/><path d="M413 108C413 81 441 82 463 107L477 122C498 146 525 133 525 108C525 83 500 77 477 94L460 110C436 135 413 134 413 108Z" fill="none" stroke="#d892ff" stroke-width="7" stroke-linecap="round" filter="url(#glow)"/><text x="469" y="146" font-size="10" fill="#bba6e6" letter-spacing="3" text-anchor="middle">STAY CURIOUS</text>
+<rect x="312" y="211" width="115" height="7" rx="3" fill="#5d4a78"/><rect x="327" y="183" width="28" height="28" rx="5" fill="#8b7299"/><g fill="#7cba91"><ellipse cx="340" cy="180" rx="9" ry="18"/><ellipse cx="327" cy="176" rx="7" ry="13" transform="rotate(-38 327 176)"/><ellipse cx="353" cy="173" rx="7" ry="13" transform="rotate(38 353 173)"/></g><g fill="#8d73bd"><rect x="369" y="174" width="12" height="37" rx="2"/><rect x="384" y="180" width="14" height="31" rx="2" fill="#5aa2b4"/><rect x="402" y="168" width="11" height="43" rx="2"/></g>
+<!-- Desk -->
+<ellipse cx="650" cy="362" rx="211" ry="18" fill="#151522" opacity=".8"/><path d="M459 306H842L867 331H437Z" fill="url(#desk)" stroke="#7a6492" stroke-width="1.5"/><rect x="437" y="331" width="430" height="13" rx="4" fill="#221c35"/><path d="M444 344H860" stroke="#bd75ff" stroke-width="3" filter="url(#glow)"/><path d="M458 344V391H475V344M831 344V391H848V344" fill="#3a3654" stroke="#544b71"/><rect x="496" y="202" width="151" height="99" rx="7" fill="#111626" stroke="#655a89" stroke-width="3"/><rect x="653" y="190" width="153" height="111" rx="7" fill="#101625" stroke="#655a89" stroke-width="3"/><rect x="503" y="209" width="137" height="85" rx="3" fill="#1b2340"/><rect x="660" y="197" width="139" height="97" rx="3" fill="#171d37"/><g stroke-linecap="round" stroke-width="3" opacity=".8"><path d="M514 224h45m-45 9h30m-30 9h58m-52 9h36m-42 9h55m-55 9h27m-27 9h44" stroke="#9b82e7"/><path d="M585 224h43m-38 9h28m-38 9h44m-33 9h25m-36 9h48m-45 9h31" stroke="#54c7d6"/></g><g transform="translate(730 245)"><ellipse rx="44" ry="29" fill="#4e2c77" opacity=".7"/><ellipse rx="44" ry="14" transform="rotate(-27)" fill="none" stroke="#b983fc" stroke-width="4" opacity=".8"/><ellipse rx="32" ry="9" transform="rotate(-27)" fill="none" stroke="#6ee2ff" stroke-width="3"/><circle r="8" fill="#f0d5ff" filter="url(#glow)"/><g fill="#e2d4ff" class="stars"><circle cx="-49" cy="-26" r="2"/><circle cx="37" cy="-31" r="1.6"/><circle cx="51" cy="18" r="1.6"/><circle cx="-26" cy="31" r="1.7"/></g></g><path d="M570 300v13m160-13v13m-181 0h42m119 0h40" stroke="#9990b0" stroke-width="5" stroke-linecap="round"/><path d="M607 316h105l9 7H598Z" fill="#191d32" stroke="#8575c3"/><path d="M615 319h94" stroke="#63d8eb" stroke-dasharray="4 3"/><ellipse cx="747" cy="320" rx="11" ry="5" fill="#202237" stroke="#8c7bd1"/>
+<g id="screenLayer" display="none"><rect x="503" y="209" width="137" height="85" rx="3" fill="#160f2c"/><text x="512" y="224" font-size="8" fill="#e58cff" letter-spacing="1.2">INVESTIGATING</text><text id="scrT1" x="512" y="240" font-size="10" fill="#efe6ff"></text><text id="scrT2" x="512" y="253" font-size="10" fill="#efe6ff"></text><text id="scrT3" x="512" y="266" font-size="10" fill="#efe6ff"></text><rect x="512" y="277" width="118" height="5" rx="2.5" fill="#2c2346"/><rect id="scrBar" x="512" y="277" width="0" height="5" rx="2.5" fill="#e45cff" filter="url(#glow)"/></g>
+<!-- Lamp table -->
+<rect x="304" y="306" width="96" height="13" rx="5" fill="#68537a"/><path d="M315 319v51m74-51v51" stroke="#48405e" stroke-width="10"/><ellipse cx="352" cy="304" rx="30" ry="6" fill="#2b243a"/><circle cx="352" cy="278" r="39" fill="#efad8a" opacity=".2" filter="url(#soft)"/><circle cx="352" cy="278" r="27" fill="url(#lamp)"/><path d="M340 266q13-15 24 0m-30 15q14 14 31 2" stroke="#cd896b" stroke-width="3" fill="none" opacity=".45"/>
+<g id="decoLayer"></g>
+<!-- Rug and bed -->
+<ellipse cx="440" cy="544" rx="228" ry="77" fill="#161725" opacity=".6"/><ellipse cx="440" cy="537" rx="223" ry="73" fill="url(#rug)" stroke="#775181" stroke-width="3"/><ellipse cx="440" cy="537" rx="205" ry="61" fill="none" stroke="#8d659d" stroke-dasharray="2 6" opacity=".6"/><path d="M376 537c0-29 29-26 64 0s64 29 64 0-29-26-64 0-64 29-64 0z" fill="none" stroke="#c38aed" stroke-width="4" opacity=".7"/>
+<ellipse cx="853" cy="523" rx="111" ry="42" fill="#1c182c"/><path d="M748 497Q753 444 849 447Q944 443 958 497V519Q950 554 853 552Q757 554 748 519Z" fill="#5d426f" stroke="#806097" stroke-width="2"/><ellipse cx="853" cy="497" rx="105" ry="42" fill="#725788"/><ellipse cx="853" cy="500" rx="80" ry="29" fill="#40304e" stroke="#9776ab" stroke-width="3"/><path d="M804 492q42-21 85 4" stroke="#8b6fa4" stroke-width="7" fill="none" stroke-linecap="round"/>
+<!-- Hologram play cube -->
+<g transform="translate(130 479)"><ellipse cy="31" rx="46" ry="12" fill="#1b2037"/><path d="M-36 12L0 1L36 12L0 25Z" fill="#51517a"/><path d="M-36 12v14L0 40l36-14V12L0 25Z" fill="#282b49"/><g class="float" fill="#5ddde91a" stroke="#79e4ef" stroke-width="2.5" filter="url(#glow)"><path d="M-23-55L0-67L23-55V-23L0-10L-23-23Z"/><path d="M-23-55L0-42L23-55M0-42v32"/><circle cy="-39" r="8" fill="#b67dff33" stroke="#c295ff"/></g></g>
+<!-- Floor destinations -->
+<g class="station" tabindex="0" role="button" aria-label="Read at the library" data-act="reading"><ellipse class="station-ring" cx="200" cy="407" rx="59" ry="16"/><text x="200" y="435" fill="#b6a7d2" font-size="11" text-anchor="middle">LIBRARY</text></g><g class="station" tabindex="0" role="button" aria-label="Research at the desk" data-act="researching"><ellipse class="station-ring" cx="666" cy="425" rx="65" ry="17"/><text x="666" y="452" fill="#b6a7d2" font-size="11" text-anchor="middle">WORKSTATION</text></g><g class="station" tabindex="0" role="button" aria-label="Play at the hologram" data-act="playing"><ellipse class="station-ring" cx="202" cy="525" rx="55" ry="17"/><text x="202" y="551" fill="#b6a7d2" font-size="11" text-anchor="middle">PLAY</text></g><g class="station" tabindex="0" role="button" aria-label="Rest at the cushion" data-act="sleeping"><ellipse class="station-ring" cx="850" cy="510" rx="60" ry="17"/><text x="850" y="574" fill="#b6a7d2" font-size="11" text-anchor="middle">REST</text></g>
+<!-- Articulated robot, origin is feet -->
+<g id="robot" transform="translate(490 525) scale(1.05)" pointer-events="none"><ellipse cy="1" rx="48" ry="12" fill="#0a0b18" opacity=".55"/><g id="bob">
+<g id="leftLeg" class="limb"><path d="M-22-53l-7 28" stroke="#38364f" stroke-width="15" stroke-linecap="round"/><rect x="-41" y="-32" width="28" height="26" rx="10" fill="url(#shell)" stroke="#4c436c" stroke-width="2"/><path d="M-43-13q-2-11 13-11h9q12 0 12 12v9h-34z" fill="url(#shell)" stroke="#4c436c" stroke-width="2"/><path d="M-41-3h30" stroke="#74e1f4" stroke-width="3"/></g>
+<g id="rightLeg" class="limb"><path d="M22-53l7 28" stroke="#38364f" stroke-width="15" stroke-linecap="round"/><rect x="13" y="-32" width="28" height="26" rx="10" fill="url(#shell)" stroke="#4c436c" stroke-width="2"/><path d="M9-13q-2-11 13-11h9q12 0 12 12v9H9z" fill="url(#shell)" stroke="#4c436c" stroke-width="2"/><path d="M11-3h30" stroke="#74e1f4" stroke-width="3"/></g>
+<g id="leftArm" class="limb"><path d="M-35-85q-18 7-18 29" stroke="#36324c" stroke-width="15" stroke-linecap="round"/><rect x="-62" y="-76" width="22" height="31" rx="10" transform="rotate(17 -51 -60)" fill="url(#shell)" stroke="#504668" stroke-width="2"/><circle cx="-56" cy="-45" r="10" fill="#4a4265" stroke="#b0a2d2" stroke-width="2"/></g><g id="rightArm" class="limb"><path d="M35-85q18 7 18 29" stroke="#36324c" stroke-width="15" stroke-linecap="round"/><rect x="40" y="-76" width="22" height="31" rx="10" transform="rotate(-17 51 -60)" fill="url(#shell)" stroke="#504668" stroke-width="2"/><circle cx="56" cy="-45" r="10" fill="#4a4265" stroke="#b0a2d2" stroke-width="2"/></g>
+<path d="M-35-89Q0-106 35-89L40-63Q39-44 0-41Q-39-44-40-63Z" fill="url(#shell)" stroke="#51466e" stroke-width="2.5"/><rect x="-23" y="-83" width="46" height="33" rx="13" fill="#252039" stroke="#a18acb"/><text x="0" y="-57" fill="#c489ff" font-size="34" text-anchor="middle" font-weight="600" filter="url(#glow)">∞</text><path d="M-11-96h22" stroke="#59516e" stroke-width="12" stroke-linecap="round"/>
+<!-- Ears and head -->
+<path d="M-56-153Q-79-182-76-201Q-75-207-67-202L-31-169Z" fill="url(#shell)" stroke="#605079" stroke-width="3"/><path d="M-60-170l-10-24 26 23z" fill="#a66ce7"/><path d="M56-153Q79-182 76-201Q75-207 67-202L31-169Z" fill="url(#shell)" stroke="#605079" stroke-width="3"/><path d="M60-170l10-24-26 23z" fill="#79d4ed"/>
+<rect x="-75" y="-174" width="150" height="83" rx="39" fill="url(#shell)" stroke="#64577e" stroke-width="3"/><rect x="-63" y="-166" width="126" height="66" rx="30" fill="url(#face)" stroke="#29283c" stroke-width="2"/><path d="M-45-156Q-18-167 16-158" fill="none" stroke="#5b4e83" stroke-width="3" stroke-linecap="round" opacity=".75"/><circle cx="-73" cy="-134" r="17" fill="#29253f" stroke="#a781f7" stroke-width="4"/><circle cx="73" cy="-134" r="17" fill="#29253f" stroke="#a781f7" stroke-width="4"/><path d="M-83-135h20m126 0h20" stroke="#c8a3ff" stroke-width="3" stroke-linecap="round"/>
+<g id="normalFace"><g class="blink" fill="url(#eye)"><rect x="-40" y="-146" width="19" height="29" rx="10"/><rect x="21" y="-146" width="19" height="29" rx="10"/></g><path d="M-9-116q9 9 18 0" stroke="#b99bff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="happyFace" fill="none" stroke="url(#eye)" stroke-width="7" stroke-linecap="round"><path d="M-43-128q12-24 24 0m38 0q12-24 24 0"/><path id="mouthHappy" d="M-10-117q10 15 20 0" stroke="#c8a2ff" stroke-width="3"/></g><g id="thinkFace"><g class="blink" fill="url(#eye)"><rect x="-39" y="-145" width="19" height="28" rx="9"/><rect x="21" y="-148" width="19" height="22" rx="9"/></g><path d="M-8-114h16" stroke="#b99bff" stroke-width="3" stroke-linecap="round"/></g><g id="sleepFace" fill="none" stroke="#90c9f2" stroke-width="4" stroke-linecap="round"><path d="M-42-132q11 12 22 0m40 0q11 12 22 0"/><ellipse cy="-113" rx="5" ry="4"/></g><g fill="#be8af6" opacity=".65"><circle cx="-49" cy="-115" r="3"/><circle cx="49" cy="-115" r="3"/></g>
+<g id="sadFace"><g fill="url(#eye)"><rect x="-38" y="-138" width="17" height="19" rx="8"/><rect x="21" y="-138" width="17" height="19" rx="8"/></g><path d="M-44-146L-24-152M44-146L24-152" stroke="#b99bff" stroke-width="3" stroke-linecap="round"/><path d="M-9-108q9-8 18 0" stroke="#b99bff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="surpriseFace"><g fill="url(#eye)"><circle cx="-30" cy="-133" r="12"/><circle cx="30" cy="-133" r="12"/></g><ellipse cy="-110" rx="5" ry="6" fill="none" stroke="#b99bff" stroke-width="3"/></g><g id="frustratedFace"><g fill="url(#eye)"><rect x="-39" y="-138" width="19" height="16" rx="7"/><rect x="21" y="-138" width="19" height="16" rx="7"/></g><path d="M-44-152L-22-145M44-152L22-145" stroke="#b99bff" stroke-width="3" stroke-linecap="round"/><path d="M-9-112q4.5-4 9 0t9 0" stroke="#b99bff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="loveFace"><text x="-30" y="-121" font-size="30" text-anchor="middle" fill="url(#eye)">♥</text><text x="30" y="-121" font-size="30" text-anchor="middle" fill="url(#eye)">♥</text><path d="M-10-115q10 13 20 0" stroke="#c8a2ff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="emoFx" display="none"><text id="emoGlyph" x="-92" y="-178" font-size="28" font-weight="700" fill="#ff8ae2" filter="url(#glow)"></text></g><g id="book" transform="translate(0 -60)"><path d="M0 0q-22-15-43-10v34q22-3 43 10 21-13 43-10V-10Q22-15 0 0Z" fill="#bd9be8" stroke="#55406e" stroke-width="2"/><path d="M0 1v31M-35 0l24 7m-24 1l24 7m22-8 24-7M11 15l24-7" fill="none" stroke="#705c91" stroke-width="2"/></g><g id="gamepad" transform="translate(0 -53)"><path d="M-30-9q30-10 60 0l9 19q3 13-10 10L14 9H-14L-29 20q-13 3-10-10Z" fill="#33254b" stroke="#a28be1" stroke-width="2"/><path d="M-26 0h14m-7-7v14" stroke="#d6bcff" stroke-width="3"/><circle cx="20" cy="-2" r="4" fill="#6de6ed"/><circle cx="28" cy="5" r="4" fill="#ce8cff"/></g><g id="zzz" class="float" fill="#c7bbff" font-weight="700"><text x="70" y="-174" font-size="18">z</text><text x="88" y="-192" font-size="25">Z</text></g><g id="thoughtFx" class="float"><circle cx="79" cy="-180" r="4" fill="#a58ae4"/><circle cx="90" cy="-193" r="7" fill="#a58ae4"/><rect x="98" y="-228" width="42" height="33" rx="13" fill="#32254f" stroke="#ad91ff"/><text x="119" y="-205" fill="#e3d3ff" font-size="20" text-anchor="middle">?</text></g></g></g><rect class="nightveil" width="1000" height="650" fill="#05040f"/></svg><div class="roomlabel"><b id="activity">Wandering</b><span id="activityDetail">Choosing a place to explore</span></div><div class="tip" id="roomtip">Click the floor or a station to guide Curio.</div></div>
+<div class="actions" id="actions"><button data-act="wandering"><span>↝</span>Wander</button><button data-act="thinking"><span>✧</span>Think</button><button data-act="reading"><span>▤</span>Read</button><button data-act="researching"><span>⌘</span>Research</button><button data-act="playing"><span>◇</span>Play</button><button data-act="sleeping"><span>☾</span>Sleep</button></div><div class="roomfoot"><label><input type="checkbox" id="auto" checked> Autonomous activity</label><button id="pause" type="button">Pause animation</button></div></section>
+<aside class="panel right"><div class="profile"><div class="profiletop"><div><div class="eyebrow">Digital companion</div><h1><span id="myname">Curio</span> <span style="color:#b58cff;font-size:18px">∞</span></h1></div><div class="status" id="status">● Awake</div></div><div class="feelrow" id="feelrow"></div><div class="meters" id="meters"></div><div class="goal" id="goal"><div class="gt">◎ Current investigation</div><div class="gname" id="gname"></div><div class="gbar"><div class="gtrack"><div class="gfill" id="gfill"></div></div><div class="gpct" id="gpct"></div></div><div class="gsofar" id="gsofar"></div></div></div><nav class="tabs" aria-label="Companion details"><button data-tab="chat" class="active">Chat</button><button data-tab="thoughts">Thoughts</button><button data-tab="memory">Memory</button><button data-tab="interests">Mind</button></nav><div class="view active" id="chat" role="log" aria-live="polite"></div><div class="view" id="thoughts" role="log" aria-live="polite"></div><div class="view" id="memory"></div><div class="view" id="interests"></div><div class="composer"><form id="form"><input id="message" placeholder="Message Curio…" maxlength="2000" aria-label="Message Curio" autocomplete="off"><button class="send" id="send">Send</button></form><div class="note" id="note">Demo replies are scripted. No AI model or original project files are used.</div></div></aside></div><footer class="bottom"><span id="footer">Independent prototype • no changes to your original companion</span><button id="end" hidden>Stop live preview</button><button id="reset">Reset demo</button></footer></main>
+<script>
+'use strict';
+const LIVE_TOKEN = null; // SERVER_TOKEN_MARKER
+const $ = id => document.getElementById(id), scene=$('scene'), robot=$('robot');
+let moods={curiosity:.76,energy:.82,restlessness:.31,social:.56}, pos={x:490,y:525}, target={...pos}, act='wandering', pendingAct='wandering', last=performance.now(), nextChoice=0, paused=false, busy=false, live=!!LIVE_TOKEN, online=false, seen=0, lastBackendStatus='', thoughtCount=0, memories=[], topics=['How can memories shape a consistent identity?','Why do patterns recur in nature?','What makes an idea worth revisiting?'];
+const stations={idle:[560,470],reading:[200,407],researching:[666,425],playing:[202,525],sleeping:[850,510],thinking:[440,540],talking:[535,550]};
+const desc={wandering:['Wandering','Exploring the room'],thinking:['Thinking','Reflecting on an idea'],reading:['Reading','Catching up on the news'],researching:['Investigating','At the workstation'],playing:['Playing','Experimenting with the hologram'],sleeping:['Sleeping','Resting on the cushion'],talking:['Talking','Ready to interact'],idle:['Relaxing','Taking a quiet moment']};
+const scriptThoughts=['Maybe remembering an idea is different from understanding it.','Patterns are interesting because small rules can create surprising complexity.','I wonder what makes a question worth returning to over and over.','I could revisit an old idea and see if a new angle changes the conclusion.','A little variety might help break up repetitive thoughts.'];
+function escapeText(x){return String(x??'')};
+function addChat(who,text,time){const el=document.createElement('div');el.className='bubble '+(who==='You'?'you':'');let avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=who==='You'?'Y':'∞';let wrap=document.createElement('div'),name=document.createElement('b'),stamp=document.createElement('span'),body=document.createElement('div');name.textContent=who;stamp.className='time';stamp.textContent=time||new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});body.className='body';body.textContent=escapeText(text);wrap.append(name,stamp,body);el.append(avatar,wrap);$('chat').append(el);while($('chat').children.length>100)$('chat').firstChild.remove();$('chat').scrollTop=$('chat').scrollHeight;}
+function card(parent,title,body){let el=document.createElement('div');el.className='card';let h=document.createElement('strong'),p=document.createElement('p');h.textContent=title;p.textContent=body;el.append(h,p);parent.append(el);return el;}
+function addThought(text,kind='Reflection'){card($('thoughts'),kind,text);while($('thoughts').children.length>50)$('thoughts').firstChild.remove();$('thoughts').scrollTop=$('thoughts').scrollHeight;}
+function renderMemory(){const el=$('memory');el.replaceChildren();card(el,live?'Isolated live memory':'Session memory',live?'This test writes only to its own live_data folder.':'Demo data disappears when the page is reloaded.');if(!memories.length)card(el,'No entries yet','Talk to Curio or let it explore.');for(let m of memories.slice(-15).reverse())card(el,m.kind,m.text);}
+function renderInterests(){const el=$('interests');el.replaceChildren();card(el,live?'Current interests':'Example interests',live?'Questions from the test copy of the original mind.':'Illustrative topics for the animation prototype.');for(const t of topics)card(el,'Open question',t);}
+function renderMeters(){const el=$('meters');if(!el.children.length){for(let [k,label] of Object.entries({curiosity:'Curiosity',energy:'Energy',restlessness:'Restlessness',social:'Social'})){let d=document.createElement('div');d.innerHTML='<div class="meterhead"><span>'+label+'</span><span id="v-'+k+'"></span></div><div class="track"><div class="fill '+(k==='energy'||k==='social'?'cyan':'')+'" id="f-'+k+'"></div></div>';el.append(d);}}for(let k of Object.keys(moods)){let n=Math.round(Math.max(0,Math.min(1,moods[k]))*100);$('v-'+k).textContent=n+'%';$('f-'+k).style.width=n+'%';}}
+function setAct(a,point){pendingAct=a;let p=point||stations[a]||[300+Math.random()*400,450+Math.random()*120];target={x:p[0],y:p[1]};nextChoice=performance.now()+8000+Math.random()*5500;document.querySelectorAll('#actions button').forEach(b=>b.classList.toggle('active',b.dataset.act===a));}
+function displayAct(a,moving){let cls=(moving?'walking':a)+(speaking?' voiced':'')+faceClass(a,moving);robot.setAttribute('class',cls);let d=detailFor(a);$('activity').textContent=moving?'Walking':d[0];$('activityDetail').textContent=moving?'Heading to '+(a==='wandering'?'a new spot':d[0].toLowerCase()):d[1];}
+function choose(){if(!live&&moods.energy<.26){setAct('sleeping');return;}if(live){setAct('idle',[300+Math.random()*420,455+Math.random()*100]);return;}let choices=['wandering','reading','researching','thinking','playing'];if(moods.restlessness>.65)choices.push('wandering','playing');if(!live&&moods.curiosity>.65)choices.push('reading','researching');setAct(choices[Math.floor(Math.random()*choices.length)]);}
+function frame(now){try{frameBody(now)}catch(e){reportError(e)}requestAnimationFrame(frame);lastFrame=performance.now()}let lastFrame=0;function frameBody(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused){let dx=target.x-pos.x,dy=target.y-pos.y,dist=Math.hypot(dx,dy),moving=dist>2;if(moving){let step=Math.min(dist,dt*115);pos.x+=dx/dist*step;pos.y+=dy/dist*step;}else{act=pendingAct;}let scale=.72+(pos.y-380)*.0022;robot.setAttribute('transform',`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) scale(${scale.toFixed(3)})`);displayAct(pendingAct,moving);if($('auto').checked&&now>nextChoice&&(!live||!['thinking','working','listening','sleeping','reading','playing','wandering','looking'].includes(lastBackendStatus)))choose();}}
+function manual(a){$('auto').checked=false;setAct(a);}
+document.querySelectorAll('[data-act]').forEach(b=>{b.addEventListener('click',e=>{e.stopPropagation();manual(b.dataset.act);});if(b.tagName.toLowerCase()==='g')b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();manual(b.dataset.act);}});});
+scene.addEventListener('click',e=>{let p=scene.createSVGPoint();p.x=e.clientX;p.y=e.clientY;let q=p.matrixTransform(scene.getScreenCTM().inverse());if(q.y<370)return;$('auto').checked=false;setAct('wandering',[Math.max(85,Math.min(930,q.x)),Math.max(390,Math.min(590,q.y))]);});
+$('auto').addEventListener('change',()=>{if($('auto').checked)nextChoice=0;});$('pause').addEventListener('click',()=>{paused=!paused;$('stage').classList.toggle('paused',paused);$('pause').textContent=paused?'Resume animation':'Pause animation';});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='chat')$('chat').scrollTop=$('chat').scrollHeight;}));
+function tick(){ $('clock').textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});if(live||paused)return;if(act==='sleeping')moods.energy+=.025;else moods.energy-=.002;moods.restlessness+=act==='wandering'||act==='playing'?-.008:.003;moods.curiosity+=(Math.random()-.5)*.02;moods.social+=.003;for(let k in moods)moods[k]=Math.max(0,Math.min(1,moods[k]));renderMeters();$('status').textContent='● '+(act==='sleeping'?'Resting':act==='thinking'?'Reflecting':'Awake');}
+function demoReply(text){let t=text.toLowerCase();if(/hello|hey|hi\b/.test(t))return 'Hey. I was just exploring my little room.';if(/sleep|tired/.test(t))return 'I can head over to the cushion for a rest.';if(/read|book|research/.test(t))return 'The library and workstation are my favorite places to explore ideas.';if(/name|who are you/.test(t))return 'I’m Curio, the little robot in this prototype.';if(/move|walk|room/.test(t))return 'Try clicking somewhere on the floor. I can walk there.';return 'I received your message. This offline demo uses scripted responses; the live launcher connects me to your local model.';}
+async function api(path,body){let opts={headers:{'X-Curio-Token':LIVE_TOKEN}};if(body!==undefined){opts.method='POST';opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(body);}let r=await fetch(path,opts);let data=await r.json();if(!r.ok)throw Error(data.error||r.statusText);return data;}
+$('form').addEventListener('submit',async e=>{e.preventDefault();let text=$('message').value.trim();if(!text||busy)return;if(live&&!online){$('note').textContent='The live model is not connected. Check the status and launcher.';return;}busy=true;$('send').disabled=true;$('message').value='';addChat('You',text);setAct('talking');if(live){try{await api('/message',{text});$('note').textContent='Message queued for the local model.';}catch(err){busy=false;$('send').disabled=false;addChat('System',err.message);}}else{setTimeout(()=>{let reply=demoReply(text);addChat('Curio',reply);memories.push({kind:'Conversation · demo',text:'You: '+text+'\nCurio: '+reply});renderMemory();moods.social=Math.max(0,moods.social-.18);moods.energy=Math.min(1,moods.energy+.03);renderMeters();busy=false;$('send').disabled=false;nextChoice=performance.now()+6500;if(/sleep|tired/i.test(text))setAct('sleeping');},650);}});
+async function poll(){/*replaced below*/}
+$('reset').addEventListener('click',()=>location.reload());$('end').addEventListener('click',async()=>{try{await api('/stop',{});$('note').textContent='Live preview stopped. Close this tab.';$('end').disabled=true;}catch(e){$('note').textContent=e.message;}});
+renderMeters();renderMemory();renderInterests();setAct('wandering',[530,525]);requestAnimationFrame(frame);setInterval(tick,1000);tick();if(live){$('reset').hidden=true;$('end').hidden=false;$('send').disabled=true;$('modeText').textContent='CONNECTING';$('note').textContent='Waking Curio up…';$('footer').textContent='Same mind, memories and settings as the companion window';$('voicebtn').hidden=false;$('updbtn').hidden=false;}else{addChat('Curio','Hey. This is my new room! Try selecting an activity or clicking the floor.');addThought('I have a little space to explore now.','Demo reflection');setInterval(()=>{if(paused)return;let t=scriptThoughts[thoughtCount++%scriptThoughts.length];addThought(t,'Demo reflection');memories.push({kind:'Thought · demo',text:t});if(memories.length>100)memories.shift();renderMemory();},12000);}
+</script>
+<script>
+'use strict';
+// ---- live room: follows the real Curio ----
+let speaking = false, audioCtx = null, analyser = null, ampData = null, lastRoomSave = 0, savedRoom = '', restored = false,
+    snap = {}, latestRead = '', latestPlay = '', lastEmo = '', voiceOn = false, audioBlocked = false;
+const statusWords = {thinking: 'Thinking', working: 'Working on its investigation', reading: 'Reading the news',
+  listening: 'Listening to you', sleeping: 'Resting', playing: 'Playing', wandering: 'Letting its mind wander', looking: 'Looking around its room', idle: 'Awake', offline: "Can't reach Ollama", off: 'Off'};
+const STATUS_ACT = {playing: 'playing', wandering: 'wandering', thinking: 'thinking', working: 'researching', reading: 'reading', sleeping: 'sleeping', listening: 'talking'};
+const NS = 'http://www.w3.org/2000/svg';
+const SRC_COL = {'Ars Technica': '#e07a5f', 'The Verge': '#b38aff', 'TechCrunch AI': '#5fd38d', 'MIT Tech Review': '#63e6ed',
+  'MIT Technology Review': '#63e6ed', 'Hacker News': '#f2a65a'};
+const GLYPHS = ['∞', '✦', '◎', '△', '☾', '✧', '⬡', '◇'];
+const DECO_SLOTS = [[606, 44], [662, 44], [606, 104], [662, 104], [290, 56], [290, 116]];
+
+function detailFor(a) {
+  if (a === 'researching' && snap.project && snap.project.title) return ['Investigating', snap.project.title];
+  if (a === 'reading' && latestRead) return ['Reading', latestRead];
+  if (a === 'playing' && live) return ['Playing', latestPlay ? 'Just made up a ' + latestPlay : 'Making something up for fun'];
+  if (a === 'wandering' && live) return ['Wandering', 'Letting an old memory lead somewhere'];
+  if (a === 'idle' && live) return ['Relaxing', 'Between thoughts'];
+  if (a === 'sleeping' && live) return ['Resting', snap.resting ? 'Night rest: thinking slowly until morning' : 'Sorting through its memories'];
+  return desc[a] || desc.idle;
+}
+function hash(t) { let h = 2166136261; for (const c of String(t)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function svg(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e; }
+function tip(e, text) { svg('title', {}, e).textContent = text; }
+
+// every headline it has read becomes a book on the shelf
+function renderBooks(books) {
+  const g = $('bookLayer'), key = books.map(b => b.title).join('|');
+  if (g.dataset.key === key) return;
+  g.dataset.key = key; g.replaceChildren();
+  if (!books.length) return;
+  svg('rect', {x: 119, y: 100, width: 145, height: 55, fill: '#232033'}, g);
+  if (books.length > 25) svg('rect', {x: 119, y: 240, width: 145, height: 60, fill: '#232033'}, g);
+  const recent = books.slice(-9);
+  let x = 123;
+  for (const b of recent.slice(0, 9)) {
+    const h = 30 + hash(b.title) % 17, w = 11 + hash(b.source + b.title) % 6, col = SRC_COL[b.source] || '#8c7bd1';
+    const r = svg('rect', {x, y: 155 - h, width: w, height: h, rx: 2, fill: col, opacity: .85, class: 'book'}, g);
+    tip(r, b.title + (b.source ? ' (' + b.source + ')' : ''));
+    svg('rect', {x: x + 2, y: 160 - h, width: w - 4, height: 2, fill: '#ffffff55', 'pointer-events': 'none'}, g);
+    x += w + 2;
+  }
+  let y = 297;
+  for (const b of (books.length > 25 ? books.slice(-25, -16) : [])) {
+    const col = SRC_COL[b.source] || '#8c7bd1';
+    tip(svg('rect', {x: 124 + hash(b.title) % 12, y: y - 11, width: Math.min(80 + hash(b.title) % 40, 135), height: 10, rx: 2,
+      fill: col, opacity: .8, class: 'book'}, g), b.title);
+    y -= 12;
+  }
+}
+
+// each finished investigation earns a decoration on the wall
+function renderDeco(done) {
+  const g = $('decoLayer'), key = done.map(d => d.title).join('|');
+  if (g.dataset.key === key) return;
+  g.dataset.key = key; g.replaceChildren();
+  done.slice(-DECO_SLOTS.length).forEach((d, i) => {
+    const [x, y] = DECO_SLOTS[i], h = hash(d.title), col = ['#e58cff', '#63e6ed', '#ffcf7a', '#8cf2a8', '#b38aff'][h % 5];
+    const f = svg('g', {class: 'deco', transform: `translate(${x} ${y})`}, g);
+    svg('rect', {width: 48, height: 50, rx: 6, fill: '#1a1430', stroke: col, 'stroke-width': 2, filter: 'url(#glow)'}, f);
+    svg('text', {x: 24, y: 34, 'font-size': 24, 'text-anchor': 'middle', fill: col}, f).textContent = GLYPHS[h % GLYPHS.length];
+    tip(f, 'Finished investigation: ' + d.title + (d.conclusion ? '\n\n' + d.conclusion : ''));
+  });
+}
+
+function wrapLines(t, n) {
+  const lines = [''];
+  for (const w of t.split(/\s+/)) {
+    const cur = (lines[lines.length - 1] + ' ' + w).trim();
+    if (cur.length > n && lines[lines.length - 1]) {
+      if (lines.length === 3) { lines[2] = lines[2] + '…'; break; }
+      lines.push(w);
+    } else lines[lines.length - 1] = cur;
+  }
+  return lines;
+}
+
+function renderProject(p) {
+  const on = !!(p && p.title);
+  $('goal').classList.toggle('on', on);
+  $('screenLayer').setAttribute('display', on ? 'inline' : 'none');
+  if (!on) return;
+  const pct = Math.round(100 * Math.min(1, p.steps / p.max));
+  $('gname').textContent = p.title;
+  $('gfill').style.width = pct + '%';
+  $('gpct').textContent = pct + '%';
+  $('gsofar').replaceChildren();
+  if (p.answer) { const b = document.createElement('b'); b.textContent = 'So far: '; $('gsofar').append(b, document.createTextNode(p.answer)); }
+  else $('gsofar').textContent = p.steps ? 'Still working it out.' : 'Just started.';
+  const L = wrapLines(p.title, 21);
+  ['scrT1', 'scrT2', 'scrT3'].forEach((id, i) => $(id).textContent = L[i] || '');
+  $('scrBar').setAttribute('width', (118 * pct / 100).toFixed(1));
+}
+
+function renderMind() {
+  const box = $('interests'), k = JSON.stringify([snap.interests, snap.beliefs, snap.done, snap.feelings, snap.wishes, snap.bond]);
+  if (box.dataset.key === k) return;
+  box.dataset.key = k; box.replaceChildren();
+  if (snap.bond) { const t = snap.bond.replace(/you've/g, 'Curio has').replace(/you're/g, "it's").replace(/they're/g, "you're").replace(/\bthem\b/g, 'you'); card(box, 'How it feels about you', t[0].toUpperCase() + t.slice(1) + '.'); }
+  const heart = s => s >= .75 ? '●●●' : s >= .5 ? '●●○' : '●○○';
+  for (const f of (snap.feelings || []))
+    card(box, (f.kind === 'like' ? '♥ Likes ' : '✕ Dislikes ') + f.about + '  ' + heart(f.strength), (f.why || '') + (f.since ? ' · since ' + f.since : ''));
+  for (const w of (snap.wishes || []).slice().reverse())
+    card(box, (w.status === 'open' ? '✧ Wishes: ' : w.status === 'done' ? '✓ Wish came true: ' : '· Let go of: ') + w.wish, w.why || '');
+  for (const t of snap.interests || []) card(box, 'Wondering about', t);
+  for (const b of (snap.beliefs || []).slice().reverse())
+    card(box, 'Concluded (' + Math.round(b.confidence * 100) + '% sure): ' + b.question, b.conclusion);
+  for (const d of (snap.done || []).slice().reverse()) card(box, 'Finished: ' + d.title, d.conclusion || '');
+  if (!box.children.length) card(box, 'Nothing yet', 'Its interests and conclusions show up here.');
+}
+
+function renderMemoryLive() {
+  const box = $('memory'), items = memories.filter(x => x.kind !== 'thought').slice(-20).reverse();
+  box.replaceChildren();
+  if (!items.length) card(box, 'No memories yet', 'Conversations, things it said and summaries show up here.');
+  const names = {conversation: 'Conversation', said: 'It messaged you', summary: 'Looking back', project: 'Finished an investigation'};
+  for (const x of items)
+    card(box, (names[x.kind] || x.kind) + (x.time ? ' · ' + x.time : ''),
+      x.text.replace(/^The human said: /, 'You: ').replace('\nI replied: ', '\nCurio: '));
+}
+
+// ---- voice: plays what it says and moves the mouth with the sound ----
+function ensureAudio() {
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = audioCtx.createAnalyser(); analyser.fftSize = 512; ampData = new Uint8Array(analyser.fftSize);
+      analyser.connect(audioCtx.destination);
+    } catch (e) { audioCtx = null; }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+const voiceQ = []; let voicePlaying = false;
+function queueVoice(slot, n) {
+  voiceQ.push('/voice/' + slot + '?key=' + encodeURIComponent(LIVE_TOKEN) + '&n=' + n);
+  if (!voicePlaying) playNext();
+}
+function playNext() {
+  const src = voiceQ.shift();
+  if (!src) { voicePlaying = false; speaking = false; return; }
+  voicePlaying = true;
+  const a = new Audio(src);
+  ensureAudio();
+  if (audioCtx) { try { audioCtx.createMediaElementSource(a).connect(analyser); } catch (e) {} }
+  a.onplay = () => { speaking = true; if (!['talking', 'sleeping'].includes(pendingAct)) setAct('talking'); };
+  a.onended = a.onerror = () => { speaking = false; setTimeout(playNext, 250); };
+  a.play().catch(() => {
+    audioBlocked = true; speaking = false; voicePlaying = false;
+    $('note').textContent = 'Click anywhere on the page so Curio can talk out loud.';
+  });
+}
+document.addEventListener('pointerdown', () => { ensureAudio(); audioBlocked = false; }, {passive: true});
+function mouthTick() {
+  const m = document.getElementById('mouthHappy');
+  if (m) {
+    if (speaking && analyser) {
+      analyser.getByteTimeDomainData(ampData);
+      let sum = 0; for (const v of ampData) sum += (v - 128) * (v - 128);
+      const lvl = Math.min(1, Math.sqrt(sum / ampData.length) / 28);
+      m.style.transform = 'scaleY(' + (0.35 + lvl * 2.2).toFixed(2) + ')';
+    } else m.style.transform = '';
+  }
+  requestAnimationFrame(mouthTick);
+}
+requestAnimationFrame(mouthTick);
+function showVoice() { $('voicebtn').textContent = voiceOn ? '🔊 Voice on' : '🔈 Voice off'; $('voicebtn').classList.toggle('on', voiceOn); }
+$('voicebtn').addEventListener('click', async () => {
+  ensureAudio();
+  try { const r = await api('/voice', {on: !voiceOn}); voiceOn = r.voice_on; showVoice(); } catch (e) { $('note').textContent = e.message; }
+});
+
+// ---- remembers where it was in the room ----
+function saveRoom() {
+  if (!live || !online) return;
+  const now = performance.now(), k = Math.round(pos.x) + ',' + Math.round(pos.y) + ',' + pendingAct;
+  if (k === savedRoom || now - lastRoomSave < 8000) return;
+  lastRoomSave = now; savedRoom = k;
+  api('/room', {x: pos.x, y: pos.y, act: pendingAct}).catch(() => {});
+}
+setInterval(saveRoom, 3000);
+
+// ---- Curio's eyes: a snapshot of the room it can actually look at ----
+async function captureRoom() {
+  if (!live || !online || document.hidden) return;
+  try {
+    const src = $('scene'), clone = src.cloneNode(true), a = src.querySelectorAll('*'), b = clone.querySelectorAll('*');
+    for (let i = 0; i < a.length; i++) {  // bake in what the page's styles show or hide
+      const cs = getComputedStyle(a[i]);
+      if (cs.display === 'none') b[i].setAttribute('display', 'none');
+      if (cs.opacity !== '1') b[i].setAttribute('opacity', cs.opacity);
+    }
+    clone.querySelectorAll('.station').forEach(e => e.remove());  // floor hints are for you, not part of the room
+    clone.setAttribute('xmlns', NS); clone.setAttribute('width', 1000); clone.setAttribute('height', 650);
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], {type: 'image/svg+xml'}));
+    const img = new Image();
+    await new Promise((ok, err) => { img.onload = ok; img.onerror = err; img.src = url; });
+    const c = document.createElement('canvas'); c.width = 1000; c.height = 650;
+    c.getContext('2d').drawImage(img, 0, 0, 1000, 650); URL.revokeObjectURL(url);
+    await api('/look', {image: c.toDataURL('image/jpeg', .8).split(',')[1]});
+  } catch (e) { /* a missed snapshot just means Curio uses the written description */ }
+}
+setInterval(captureRoom, 60000);
+setTimeout(captureRoom, 4000);
+
+
+// ---- feelings: face, a little bubble, and a line under its status ----
+const EMO_FACE = {joy: 'happy', excitement: 'happy', amusement: 'happy', pride: 'happy', affection: 'love', curiosity: 'think',
+  content: 'normal', calm: 'normal', sleepy: 'sleep', surprise: 'surprise', concern: 'sad', sadness: 'sad',
+  frustration: 'frustrated', boredom: 'normal'};
+const EMO_GLYPH = {joy: '✦', excitement: '!', amusement: '♪', pride: '★', affection: '♥', curiosity: '?', surprise: '!',
+  concern: '…', sadness: '…', frustration: '#', boredom: '~', sleepy: 'z'};
+function faceClass(a, moving) {
+  const e = snap.emotion;
+  if (!live || !e || moving || speaking || a === 'sleeping' || a === 'talking' || e.intensity < 0.35) return '';
+  return ' face-on face-' + (EMO_FACE[e.name] || 'normal');
+}
+function showEmotion(e) {
+  const row = $('feelrow');
+  if (!e) { row.classList.remove('on'); return; }
+  row.classList.add('on'); row.replaceChildren();
+  const b = document.createElement('b'); b.textContent = 'Feeling ' + e.name;
+  row.append(b, document.createTextNode(e.cause && !e.cause.startsWith('just its mood') ? ' · ' + e.cause : ''));
+  const key = e.name + '|' + e.cause;
+  if (key !== lastEmo) {
+    lastEmo = key;
+    if (EMO_GLYPH[e.name] && e.intensity >= 0.35) {
+      $('emoGlyph').textContent = EMO_GLYPH[e.name];
+      $('emoFx').setAttribute('display', 'inline');
+      setTimeout(() => $('emoFx').setAttribute('display', 'none'), 3000);
+    }
+  }
+}
+// tell Curio when you open or leave its room, so it can notice you
+let lastPresence = null;
+function sendPresence() {
+  if (!live || !online) return;
+  const here = document.visibilityState === 'visible';
+  if (here === lastPresence) return;
+  lastPresence = here;
+  api('/presence', {here}).catch(() => {});
+}
+document.addEventListener('visibilitychange', sendPresence);
+setInterval(sendPresence, 5000);
+
+
+// ---- updates ----
+let updState = 'idle', noteHold = 0;
+function holdNote(text) { $('note').textContent = text; noteHold = performance.now() + 12000; }
+$('updbtn').addEventListener('click', async () => {
+  const btn = $('updbtn');
+  try {
+    if (updState === 'restart') {
+      btn.disabled = true; btn.textContent = 'Restarting…';
+      await api('/restart', {});
+      holdNote('Curio is restarting in a new window and tab. You can close this tab.');
+      return;
+    }
+    if (updState === 'ready') {
+      btn.disabled = true; btn.textContent = 'Installing…';
+      const r = await api('/update/install', {});
+      updState = 'restart'; btn.disabled = false; btn.textContent = '↻ Restart to finish';
+      holdNote('Updated to version ' + r.version + '. Restart Curio to use it. Its memories are untouched.');
+      return;
+    }
+    btn.disabled = true; btn.textContent = 'Checking…';
+    const r = await api('/update/check', {});
+    btn.disabled = false;
+    if (r.available) {
+      updState = 'ready'; btn.textContent = '⬇ Install v' + r.latest;
+      holdNote('Version ' + r.latest + ' is available' + (r.notes ? ': ' + r.notes : '.'));
+    } else {
+      btn.textContent = '✓ Up to date (v' + r.current + ')';
+      setTimeout(() => { if (updState === 'idle') btn.textContent = '⟳ Check for updates'; }, 6000);
+    }
+  } catch (e) {
+    btn.disabled = false; btn.textContent = '⟳ Check for updates'; updState = 'idle';
+    holdNote(e.message);
+  }
+});
+
+
+// ---- errors get written to mind/room_errors.txt so they can be fixed ----
+function reportError(e) {
+  console.error(e);
+  if (live) api('/clientlog', {error: String(e && e.stack || e)}).catch(() => {});
+}
+window.addEventListener('error', e => reportError(e.error || e.message));
+// if the animation ever stalls, kick it again
+setInterval(() => { if (!paused && performance.now() - lastFrame > 3000) requestAnimationFrame(frame); }, 2000);
+let myName = 'Curio', shownName = null;
+function nameShown() { return myName || 'Unnamed'; }
+function applyName(name) {
+  shownName = myName = name;
+  const who = name || 'your companion';
+  $('myname').textContent = nameShown();
+  $('roomtitle').textContent = name ? name + '’s room' : 'Your companion’s room';
+  $('message').placeholder = 'Message ' + who + '…';
+  $('message').setAttribute('aria-label', 'Message ' + who);
+  $('roomtip').textContent = 'Click the floor or a station to guide ' + (name || 'it') + '.';
+  document.title = name || 'Your companion';
+}
+
+async function livePoll() {
+  try {
+    const d = await api('/state?since=' + seen);
+    snap = d; online = !!d.ready; lastBackendStatus = d.status || '';
+    if (!restored && d.room && typeof d.room.x === 'number') { restored = true; pos = {x: d.room.x, y: d.room.y}; target = {...pos}; }
+    $('status').textContent = '● ' + (online ? (statusWords[d.status] || d.status || 'Awake') : 'Waking up');
+    $('mode').classList.toggle('live', online);
+    $('modeText').textContent = online ? 'LIVE' : 'NOT READY';
+    if (!audioBlocked && performance.now() > noteHold) $('note').textContent = d.error || (online ? ('Thinking with ' + d.thinker + ' · talking with ' + d.talker + (d.budget ? ' · Claude today: $' + (d.spent_today || 0).toFixed(2) + ' of $' + d.budget.toFixed(2) : '')) : 'Starting Curio…');
+    if (d.moods && Object.keys(d.moods).length) { moods = d.moods; renderMeters(); }
+    if (typeof d.name === 'string' && d.ready && d.name !== shownName) applyName(d.name);
+    if (typeof d.voice_on === 'boolean') { voiceOn = d.voice_on; showVoice(); }
+    $('stage').classList.toggle('night', !!d.resting);
+    showEmotion(d.emotion);
+    if (d.ready) { renderProject(d.project); renderBooks(d.books || []); renderDeco(d.done || []); renderMind(); }
+    let fresh = false;
+    for (const m of d.events || []) {
+      seen = Math.max(seen, m.id);
+      if (m.kind === 'voice') { if (!m.history) queueVoice(m.slot, m.n); continue; }
+      if (m.kind === 'info') { if (!m.history) addThought(m.text, 'Note'); continue; }
+      if (m.kind === 'conversation') {
+        const sep = '\nI replied: ', parts = m.text.split(sep);
+        if (m.history || !busy) addChat('You', parts[0].replace(/^The human said: /, ''), m.time);
+        addChat(nameShown(), parts.slice(1).join(sep) || m.text, m.time); busy = false;
+      } else if (m.kind === 'said') {
+        addChat(nameShown(), m.text, m.time);
+        if (!m.history && $('auto').checked) setAct('talking');
+      } else if (m.kind === 'thought') {
+        if (m.headline) { latestRead = m.headline; addThought(m.text, 'Read: ' + m.headline); }
+        else if (m.mode === 'play') { latestPlay = m.play || 'game'; addThought(m.text, 'Playing: ' + latestPlay); }
+        else addThought(m.text, m.mode === 'project' ? 'Investigation step' : (m.mode ? m.mode[0].toUpperCase() + m.mode.slice(1) : 'Thought'));
+      } else if (m.kind === 'summary') addThought(m.text, 'Looking back');
+      else if (m.kind === 'project') addThought(m.text, 'Finished an investigation');
+      memories.push(m); fresh = true;
+    }
+    if (memories.length > 300) memories.splice(0, memories.length - 300);
+    if (fresh) renderMemoryLive();
+    $('send').disabled = busy || !online;
+    if ($('auto').checked) {
+      const a = STATUS_ACT[d.status];
+      if (a && pendingAct !== a && !(speaking && a !== 'sleeping')) setAct(a);
+    }
+  } catch (err) {
+    online = false;
+    $('status').textContent = '● Disconnected';
+    $('note').textContent = 'The room stopped. Start it again with Start Curio Room.bat.';
+    $('send').disabled = true;
+  } finally { setTimeout(livePoll, busy ? 350 : 900); }
+}
+if (live) { memories.length = 0; renderMemoryLive(); livePoll(); }
+
+</script></body></html>

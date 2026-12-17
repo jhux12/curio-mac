@@ -1,0 +1,14 @@
+{
+ "version": "1.2.3",
+ "notes": "First Mac release.",
+ "files": {
+  "mind.py": "5e3ea30de6c95220fa12331afe2841af6bde1bb5947ed6a96f0b58ad794e85ce",
+  "room_server.py": "3b6fb6e59f4865c9337566c5704e4a1e1f278c8825ff1b84c5d2c76d17888ebe",
+  "companion.pyw": "8a19f4ff55d249890cb38ef02d15b35f4737c72a2db1fa8459f8ae445c89120b",
+  "room/room.html": "4bc0256060920e9a49416ae2bc06638b66bf49ec40ecb5bffdc2a6b7014e865b",
+  "setup.command": "2fbd8e521f13507ab6cfccb73b4ee1f56f1e58f6aed42c50b67f8ee0e11df25c",
+  "Start Curio Room.command": "6143c95b64de45e4ea3d75f6b0545ce491eeaf241ad7ac295d6a14d069f17cd5",
+  "Start Companion.command": "9953c48d050203a29f38bd24092d305ffd047854629439ceb697df2da9bc1ee1",
+  "START HERE (Mac).txt": "a2fde159369b364fd12f7c31ebf8bffadf9a334f4d62af1256abb17844ef02e1"
+ }
+}
