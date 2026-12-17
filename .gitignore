@@ -5,3 +5,4 @@ VERSION
 __pycache__/
 *.gguf
 old minds/
+curio_log.txt

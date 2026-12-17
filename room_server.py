@@ -239,7 +239,9 @@ def snapshot():
 
 def worker():
     global STATE, MEMORIES
+    log("mind starting")
     if not mind.claim_single_instance():
+        log("another Curio is already running")
         PUBLIC["error"] = ("Curio is already running in another window. Close it (or end it in Task Manager), "
                            "then start the room again.")
         return
@@ -257,6 +259,7 @@ def worker():
         memory_event(m, history=True)
     cursor = Cursor(mem)
     PUBLIC.update(ready=True, error="")
+    log(f"mind ready: {len(mem)} memories, thinking with {mind.thinker()}, talking with {mind.talker()}")
     mind.set_status(st, "idle")
 
     def emit(kind, payload):
@@ -412,7 +415,28 @@ class Handler(BaseHTTPRequestHandler):
         return self.send(404, {"error": "Not found"})
 
 
+def log(text):
+    """A small log next to Curio, so problems on someone else's computer can be diagnosed."""
+    try:
+        with open(HERE / "curio_log.txt", "a", encoding="utf-8") as f:
+            f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + text + "\n")
+    except OSError:
+        pass
+
+
+def _crash(exc_type, exc, tb):
+    import traceback
+    log("CRASH " + "".join(traceback.format_exception(exc_type, exc, tb)))
+    sys.__excepthook__(exc_type, exc, tb)
+
+
+sys.excepthook = _crash
+threading.excepthook = lambda a: _crash(a.exc_type, a.exc_value, a.exc_traceback)
+
+
 def main():
+    log(f"starting room, version {current_version()}, python {sys.version.split()[0]}, {sys.platform}, "
+        f"mind folder {'present' if os.path.isdir(mind.DIR) else 'missing'}")
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=worker, daemon=True).start()
     threading.Thread(target=voice_worker, daemon=True).start()
@@ -427,7 +451,8 @@ def main():
         except (OSError, subprocess.SubprocessError):
             opened = False
     if not opened:
-        webbrowser.open(url)
+        opened = webbrowser.open(url)
+    log(f"room at port {server.server_port}; browser {'opened' if opened else 'did NOT open'}")
     try:
         server.serve_forever(poll_interval=0.3)
     except KeyboardInterrupt:
