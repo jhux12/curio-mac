@@ -3,7 +3,7 @@ import hashlib, json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FILES = ["mind.py", "room_server.py", "companion.pyw", "room/room.html", "setup.command", "Start Curio Room.command",
-         "Start Companion.command", "START HERE (Mac).txt"]
+         "Start Companion.command", "START HERE (Mac).txt", "Start Fresh.command"]
 version, notes = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else ""
 info = {"version": version, "notes": notes,
         "files": {f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest() for f in FILES}}

@@ -126,7 +126,7 @@ UPDATE_URL = ("https://raw.githubusercontent.com/jhux12/curio-mac/main/" if sys.
 # Only Curio's own program files can be updated. Never config.json (your keys) or the mind folder (memories).
 UPDATABLE = {"mind.py", "room_server.py", "companion.pyw", "room/room.html", "setup.bat", "Start Curio Room.bat",
              "Start Companion.bat", "START HERE.txt", "setup.command", "Start Curio Room.command",
-             "Start Companion.command", "START HERE (Mac).txt"}
+             "Start Companion.command", "START HERE (Mac).txt", "Start Fresh.bat", "Start Fresh.command"}
 PENDING = {}
 
 

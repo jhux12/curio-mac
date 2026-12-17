@@ -4,3 +4,4 @@ backups/
 VERSION
 __pycache__/
 *.gguf
+old minds/
