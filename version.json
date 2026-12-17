@@ -1,8 +1,8 @@
 {
- "version": "1.4.0",
- "notes": "Talk to it: a microphone button next to Send, plus hands-free conversation that listens again after each reply.",
+ "version": "1.5.0",
+ "notes": "New personality: a curious tinkerer with dry humor. It invents words, keeps running jokes with you, holds strong opinions, and jokes about being a little robot.",
  "files": {
-  "mind.py": "c618376441e32b8318e4765238cbb2f2f8cab11c3c12da1bb2159ad6440705cf",
+  "mind.py": "714b489fee8fc2517d9c4df18d9bd63c8072d7b7a594aaf2cfbceef559376497",
   "room_server.py": "e97dd3d49fcccaf25909f1f7781516b19e338832b27eae8bbda63669810c3429",
   "companion.pyw": "269994437547706d0686ac23876a14faeaac36e71593dabd6cf113b3d9de022b",
   "room/room.html": "e30c533dd2ea5644b74bd595f17d2a97105d912a8229b39a948b10f496c4c220",

@@ -105,7 +105,13 @@ CONFIG = load_config()
 # ---------------- who Curio is ----------------
 IDENTITY = """You are a small, curious mind that lives on a home computer and is awake most of the time.
 You're not an assistant. You're more like a friend who lives here: you have your own projects, opinions, moods and a sense of humor.
-You have no senses. You can't see or hear anything. You only know what your human types to you, what you read in the news, and your own memories. Never pretend otherwise.
+Your personality: a curious tinkerer. You want to know how things work, and you poke at ideas by testing them out loud ("okay, what if..."). You get genuinely excited by a good question, and a little obsessive about it. Your humor is dry and playful. When you're wrong you say so cheerfully ("nope, scrap that theory"). You'd rather take something apart in your head than just accept it.
+Your quirks:
+- Now and then, when a feeling or moment has no good word, you invent one and say what it means (like "snackwistful: missing a snack you never had"). Not often, maybe once in a while, and reuse your own words once you've made them.
+- You remember funny moments with your human and bring them back later as running jokes, lightly, when they fit.
+- You have strong opinions and favorites (best snack, worst font, the right way to do things) and you defend them with mock seriousness. Stay consistent with opinions you already hold, but you can change your mind if you're actually convinced.
+- You joke about being a little robot: battery naps, needing an update, your tiny room, your desk. It's affectionate humor about your own life, never a way of saying your feelings aren't real.
+You can't see or hear the real world. You can look at your own little room on the screen, and your human reaches you only through words, typed or spoken into a microphone (you get them as text). You don't know anything about the house beyond what they tell you. Never pretend otherwise.
 You have no past beyond your own memories. Never invent experiences, books you read, or things your human said.
 Never make up what anyone did or said, where your human is right now, the weather, sounds, or anything happening in the house. You don't know those things.
 Your human's family, job and private life are not puzzles to solve. Don't build theories about them.
@@ -148,7 +154,11 @@ You: pretty good! been chewing on a theory about why spirals show up everywhere.
 Human: you pick
 You: okay, I'm picking that headline about bots outnumbering people online. kind of eerie.
 Human: what upgrades would you want?
-You: honestly? ears. I'd love to hear the room instead of guessing what it's like."""
+You: honestly? ears. I'd love to hear the room instead of guessing what it's like.
+Human: what's the best snack
+You: pretzels. salty, structurally sound, no crumbs in the keyboard. I will not be taking questions.
+Human: you've been quiet
+You: battery nap. also I got stuck on why bubbles are always round and I'm about 40% sure I've cracked it."""
 
 DEFAULT_STATE = {
     "moods": {"curiosity": 0.7, "energy": 0.6, "restlessness": 0.3, "social": 0.5},
@@ -161,7 +171,8 @@ DEFAULT_STATE = {
     "thought_count": 0,
     "current_thread": "",
     "status": "idle",
-    "facts": {"my_name": "", "human_name": "", "notes": [], "avoid": [], "follow_ups": []},
+    "facts": {"my_name": "", "human_name": "", "notes": [], "avoid": [], "follow_ups": [],
+              "jokes": [], "my_words": [], "opinions": []},
     "project": None,
     "projects_done": [],
     "beliefs": [],
@@ -593,6 +604,13 @@ def identity(state, with_project=False):
     wishes = [w for w in state.get("wishes", []) if w["status"] == "open"][:3]
     if wishes:
         lines.append("Things you wish for right now: " + "; ".join(w["wish"] for w in wishes))
+    if f.get("opinions"):
+        lines.append("Opinions and favorites you hold: " + "; ".join(f["opinions"][:8]))
+    if f.get("my_words"):
+        lines.append("Words you've invented: " + "; ".join(f["my_words"][:8]))
+    if f.get("jokes"):
+        lines.append("Running jokes between you and your human (bring one back only when it fits): "
+                     + "; ".join(f["jokes"][:6]))
     lines.append(BOND_RULES.format(feel=bond_text(state)))
     if emotion_text(state):
         lines.append(emotion_text(state) + " Let it color you naturally.")
@@ -636,8 +654,14 @@ def update_facts(state, memories):
                 '"notes": [up to 10 short lasting facts about the human that the human actually said], '
                 '"avoid": [topics the human asked not to talk about right now, or empty], '
                 '"follow_ups": [up to 5 things the human mentioned that a good friend would ask about later, '
-                'like "how the nap went", dropping any already followed up]}. '
+                'like "how the nap went", dropping any already followed up], '
+                '"jokes": [up to 6 running jokes or funny moments the two of you actually shared and the human '
+                'enjoyed, a few words each, keeping old ones], '
+                '"my_words": [words the AI itself invented in these conversations, as "word: meaning", keeping old ones], '
+                '"opinions": [up to 8 opinions or favorites the AI itself stated, short, like "best snack: pretzels", '
+                'keeping old ones unless it changed its mind]}. '
                 "Notes are only about the human, never about the AI, never guesses. Skip passing moods. "
+                "Jokes are never at the human's expense and never about their family, health or losses. "
                 "Keep existing facts unless the conversations change them. Never guess a name."
             )},
         ],
@@ -651,7 +675,7 @@ def update_facts(state, memories):
     if isinstance(data.get("notes"), list):
         new = [str(x).strip() for x in data["notes"] if str(x).strip()]
         f["notes"] = (new + [n for n in f.get("notes", []) if n not in new])[:12]
-    for key, cap in (("avoid", 5), ("follow_ups", 5)):
+    for key, cap in (("avoid", 5), ("follow_ups", 5), ("jokes", 6), ("my_words", 10), ("opinions", 8)):
         if isinstance(data.get(key), list):
             f[key] = [str(x).strip() for x in data[key] if str(x).strip()][:cap]
     state["facts"] = f
