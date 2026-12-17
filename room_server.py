@@ -418,8 +418,16 @@ def main():
     threading.Thread(target=voice_worker, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/?key={TOKEN}"
     print("Curio's room is running. Keep this window open; closing it stops Curio.", flush=True)
-    print("If the browser didn't open, paste this address into it:", url, flush=True)
-    webbrowser.open(url)
+    print("If the browser didn't open, copy this whole address into Safari, Chrome or Edge:", flush=True)
+    print("\n    " + url + "\n", flush=True)
+    opened = False
+    if sys.platform == "darwin":
+        try:
+            opened = subprocess.run(["open", url], timeout=10).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            opened = False
+    if not opened:
+        webbrowser.open(url)
     try:
         server.serve_forever(poll_interval=0.3)
     except KeyboardInterrupt:
