@@ -283,7 +283,9 @@ def spent_today():
 
 def add_spend(model, usage):
     rate = next((v for k, v in PRICES.items() if k in model), PRICES["sonnet"])
-    cost = (usage.get("input_tokens", 0) * rate[0] + usage.get("output_tokens", 0) * rate[1]) / 1e6
+    cost = (usage.get("input_tokens", 0) * rate[0] + usage.get("output_tokens", 0) * rate[1]
+            + usage.get("cache_creation_input_tokens", 0) * rate[0] * 1.25
+            + usage.get("cache_read_input_tokens", 0) * rate[0] * 0.1) / 1e6
     today, data = spent_today()
     key = datetime.now().strftime("%Y-%m-%d")
     data[key] = round(today + cost, 6)
@@ -318,8 +320,19 @@ def clean_cut(text):
     return text + "…"
 
 
+CACHE_SPLIT = "\n<<cache-split>>\n"  # everything before this in a system prompt is the same every time: cache it
+
+
+def plain_system(system):
+    return system.replace(CACHE_SPLIT, "\n")
+
+
 def claude_chat(system, messages, max_tokens=1500, model=None):
     model = model or CONFIG["claude_model"]
+    if CACHE_SPLIT in system:  # the unchanging part is billed at a tenth of the price when it's reused
+        fixed, rest = system.split(CACHE_SPLIT, 1)
+        system = [{"type": "text", "text": fixed, "cache_control": {"type": "ephemeral"}},
+                  {"type": "text", "text": rest}]
     if not claude_ok():
         raise OverBudget("Claude's daily budget is used up")
     msgs = [m for m in messages if m["role"] in ("user", "assistant") and m["content"]]
@@ -353,6 +366,7 @@ def take_tag_safely(text):
 
 
 def groq_chat(system, messages, max_tokens=600):
+    system = plain_system(system)
     messages = [{"role": m["role"], "content": as_text(m["content"])} for m in messages]
     body = {"model": CONFIG["groq_model"], "messages": [{"role": "system", "content": system}] + messages,
             "max_tokens": max_tokens, "temperature": 0.8, "reasoning_effort": "low"}
@@ -409,7 +423,7 @@ def talk_chat(state, system, messages, temperature=0.8):
             state["last_error"] = ("Groq: free limit reached for now" if code == 429
                                    else "Groq: wrong or missing key" if code == 401 else f"Groq: {e}")
     state["brain"] = local_talker()
-    return local_chat([{"role": "system", "content": system}] + messages, temperature=temperature,
+    return local_chat([{"role": "system", "content": plain_system(system)}] + messages, temperature=temperature,
                       model=local_talker())
 
 
@@ -719,9 +733,12 @@ def mark_jokes(state, text):
 
 def update_facts(state, memories):
     """After talking: update names, notes, off-limits topics and things worth following up on."""
-    convos = [m["text"] for m in memories if m["kind"] == "conversation"][-10:]
-    if not convos:
+    recent = [m for m in memories if m["kind"] == "conversation"][-(40 if state.get("_facts_repair") else 10):]
+    if not recent:
         return
+    convos = [m["text"].replace("The human said:", f"{m['speaker']} (a guest, NOT your main human) said:", 1)
+              if m.get("speaker") else m["text"] for m in recent]
+    guests = sorted({m["speaker"] for m in recent if m.get("speaker")})
     f = state.get("facts", {})
     raw = local_chat(
         [
@@ -747,7 +764,11 @@ def update_facts(state, memories):
                 'keeping old ones unless it changed its mind]}. '
                 "Notes are only about the human, never about the AI, never guesses. Skip passing moods. "
                 "Jokes are never at the human's expense and never about their family, health or losses. "
-                "Keep existing facts unless the conversations change them. Never guess a name."
+                "Keep existing facts unless the conversations change them. Never guess a name. "
+                "\"The human\" is always your main human. Lines marked as a guest are someone else (a partner, a "
+                "friend) using the same chat: never use a guest's name as human_name, and write what a guest says "
+                "as facts with their name in them, from your main human's side (e.g. \"girlfriend Becca\", "
+                "\"their dog Kenai\"), never as if your main human said it. Fix notes that mixed people up."
             )},
         ],
         temperature=0.2, as_json=True,
@@ -755,11 +776,15 @@ def update_facts(state, memories):
     data = parse_json(raw)
     if isinstance(data.get("my_name"), str) and data["my_name"].strip():
         f["my_name"] = data["my_name"].strip()
-    if isinstance(data.get("human_name"), str) and data["human_name"].strip():
-        f["human_name"] = data["human_name"].strip()
+    name = data.get("human_name").strip() if isinstance(data.get("human_name"), str) else ""
+    if name and not (f.get("human_name") and name.lower() in {g.lower() for g in guests}):
+        f["human_name"] = name
     if isinstance(data.get("notes"), list):
         new = [str(x).strip() for x in data["notes"] if str(x).strip()]
-        f["notes"] = (new + [n for n in f.get("notes", []) if n not in new])[:12]
+        if len(new) >= min(4, len(f.get("notes", []))):  # a full list: take it, so mixed-up notes can be fixed
+            f["notes"] = new[:12]
+        else:
+            f["notes"] = (new + [n for n in f.get("notes", []) if n not in new])[:12]
     for key, cap in (("avoid", 5), ("follow_ups", 5), ("jokes", 6), ("my_words", 10), ("opinions", 8)):
         if isinstance(data.get(key), list):
             f[key] = [str(x).strip() for x in data[key] if str(x).strip()][:cap]
@@ -770,10 +795,15 @@ def update_facts(state, memories):
         if x not in f.get("follow_ups", []):
             del seen[x]
     state["facts"] = f
+    state.pop("_facts_repair", None)
 
 
 def ensure_facts(state, memories):
     f = state.get("facts", {})
+    if state.get("_facts_repair"):
+        update_facts(state, memories)
+        save_state(state)
+        return
     if not (f.get("my_name") or f.get("human_name") or f.get("notes")):
         update_facts(state, memories)
 
@@ -836,6 +866,39 @@ def upgrade_state(state, memories):
         state["version"] = 5
         save_state(state)
     upgrade_v6(state, memories)
+    upgrade_v7(state, memories)
+
+
+def upgrade_v7(state, memories):
+    """Before 1.7.1, a partner or friend who picked up the chat got filed as your main human. Work out who said
+    what after the fact, then let the facts be rebuilt with that in mind."""
+    if state.get("version", 1) >= 7:
+        return
+    convos = [m for m in memories if m["kind"] == "conversation"]
+    owner = ""
+    for m in convos:
+        said = m["text"][len("The human said: "):].split("\nI replied: ", 1)[0]
+        hit = re.search(r"\bmy name is ([a-z][a-z'-]{1,20})", said, re.I)
+        if hit:
+            owner = hit.group(1).capitalize()
+            break
+    f = state.setdefault("facts", {})
+    if owner:
+        f["human_name"] = owner
+    probe = {"facts": {"human_name": owner}}
+    changed = False
+    for m in convos:
+        said = m["text"][len("The human said: "):].split("\nI replied: ", 1)[0]
+        sp = who_is_talking(probe, said)
+        if sp and not m.get("speaker"):
+            m["speaker"] = sp["name"]
+            changed = True
+        after_handoff(probe, said)
+    if changed:
+        rewrite_memories(memories)
+        state["_facts_repair"] = True
+    state["version"] = 7
+    save_state(state)
 
 
 # ---------------- news (read-only) ----------------
@@ -1314,6 +1377,51 @@ def think(state, memories):
 
 
 # ---------------- talking ----------------
+NOT_NAMES = {"going", "gonna", "back", "here", "me", "just", "so", "not", "ok", "okay", "fine", "good", "busy", "done",
+             "tired", "the", "a", "your", "you", "him", "her", "them", "on", "off", "still", "really", "about", "sorry",
+             "home", "out", "in", "up", "putting", "giving", "trying", "having", "getting", "doing", "bored", "hungry"}
+GUEST_HI = re.compile(r"^\s*(?:hi+|hey+|hello|yo)?[\s,!.]*(?:it'?s|its|this is|i'?m|im)\s+([a-z][a-z'-]{1,20})\b[\s,!.]*", re.I)
+HANDOFF = re.compile(r"\b(?:putting|put|giving|handing|passing|letting)\s+([a-z][a-z'-]{1,20})\s+(?:on|over|talk)\b|"
+                     r"\b(?:give|hand|pass)\s+you\s+(?:back\s+)?to\s+([a-z][a-z'-]{1,20})\b", re.I)
+
+
+def who_is_talking(state, user_text):
+    """Work out whether someone else picked up the conversation (a friend, a partner), so what they say about
+    themselves doesn't get filed under your main human."""
+    owner = (state.get("facts", {}).get("human_name") or "").lower()
+    sp = state.get("speaker")
+    if sp and time.time() - sp.get("since", 0) > 30 * 60:  # a long silence: assume it's your human again
+        state["speaker"] = sp = None
+    m = GUEST_HI.match(user_text)
+    if m and len(user_text.split()) <= 8 and m.group(1).lower() not in NOT_NAMES:
+        name = m.group(1).strip("'").capitalize()
+        state.pop("_handoff_to", None)
+        state["speaker"] = None if owner and name.lower() == owner else {"name": name, "since": time.time()}
+        return state["speaker"]
+    pending = state.get("_handoff_to")
+    if pending:
+        # still the one doing the handing over while they talk *about* the other person
+        if re.search(rf"\b({re.escape(pending['name'])}|she|her|he|him|they|them)\b", user_text, re.I):
+            return sp
+        state.pop("_handoff_to", None)
+        state["speaker"] = sp = (None if pending["name"].lower() == owner
+                                 else {"name": pending["name"], "since": time.time()})
+    if sp:
+        sp["since"] = time.time()
+    return sp
+
+
+def after_handoff(state, user_text):
+    """If they just said they're passing you to someone, the next message is likely from that person."""
+    m = HANDOFF.search(user_text)
+    if not m or re.search(r"\b(unless|after|in a (sec|second|minute)|soon|later)\b", user_text, re.I):
+        return  # "I'll give you back unless you have questions" isn't a handover yet
+    name = (m.group(1) or m.group(2) or "").strip("'")
+    if name.lower() in NOT_NAMES or name.lower() in ("her", "him", "them"):
+        return
+    state["_handoff_to"] = {"name": name.capitalize()}
+
+
 PROJECT_NUDGE = re.compile(r"\b(go|keep|get back to|back to)\b.{0,20}\b(finish|work|working|investigat\w*|project)\b|"
                            r"\b(finish|continue|keep working on)\s+(it|that|your|the)\b", re.I)
 CAPABILITIES = """Things you can really do from here when your human asks (or when it truly fits). Use them; don't just describe them:
@@ -1427,6 +1535,7 @@ def due_reminders(state, memories):
 
 def respond(state, memories, user_text):
     set_status(state, "listening")
+    speaker = who_is_talking(state, user_text)
     related = [m for m in top_k(embed(user_text), memories, 6) if m["kind"] != "conversation"][:3]
     context = "\n".join(f"- ({m['time']}) {m['text']}" for m in related) or "- (nothing yet)"
     extra = ""
@@ -1450,7 +1559,14 @@ def respond(state, memories, user_text):
             state["_project_nudge"] = True
             extra += ("\nThey want you to get on with your investigation. You'll work on the next step right after "
                       "this message, so tell them you're on it.")
-    system = (identity(state, with_project=True) + "\n" + TALK_STYLE + "\n" + CAPABILITIES + f"\nYour mood right now: {mood_text(state['moods'])}."
+    if speaker:
+        owner = state.get("facts", {}).get("human_name") or "your human"
+        extra += (f"\nRight now you're talking with {speaker['name']}, not {owner}. {owner} handed you over. "
+                  f"When they say \"I\" or \"my\", they mean {speaker['name']}. Be your usual self with them.")
+    dynamic = identity(state, with_project=True)
+    dynamic = dynamic[len(IDENTITY):].lstrip("\n") if dynamic.startswith(IDENTITY) else dynamic
+    system = (IDENTITY + "\n" + TALK_STYLE + "\n" + CAPABILITIES + CACHE_SPLIT + dynamic +
+              f"\nYour mood right now: {mood_text(state['moods'])}."
               f"\nThings on your mind that feel related (private thoughts; the conversation wins if they disagree):\n{context}"
               + extra)
     asks_to_look = room_open() and re.search(
@@ -1461,7 +1577,8 @@ def respond(state, memories, user_text):
         system += ("\nYour room, as it really is right now:\n" + room_description(state, memories) +
                    ("\nA picture of it is attached to their message; describe only what's actually in it." if img
                     else "\nYou can't see a picture right now, only this description; say so if they ask what you see."))
-    elif room_open():
+    elif room_open() and re.search(r"\b(desk|monitor|screen|wall|shelf|bookshelf|window|note|sticky|investigation|"
+                                   r"project|picture|keepsake|lamp|plant|rug|bed|cube)\b", user_text, re.I):
         system += "\nYour room, as it really is right now:\n" + room_description(state, memories)
     messages = recent_conversations(memories) + [{"role": "user", "content": (
         [img, {"type": "text", "text": user_text}] if img else user_text)}]
@@ -1482,8 +1599,14 @@ def respond(state, memories, user_text):
     state["last_human_said"] = user_text[:200]
     if not state.get("first_met"):
         state["first_met"] = time.time()
+    extra_mem = {}
+    if drawing:
+        extra_mem["drawing"] = drawing
+    if speaker:
+        extra_mem["speaker"] = speaker["name"]
     remember(memories, "conversation", f"The human said: {user_text}\nI replied: {reply}", embed(reply),
-             extra={"drawing": drawing} if drawing else None)
+             extra=extra_mem or None)
+    after_handoff(state, user_text)
     b = state.setdefault("bond", {"warmth": 0.3, "talks": 0})
     b["talks"] = b.get("talks", 0) + 1
     b["warmth"] = round(min(0.95, b.get("warmth", 0.3) + 0.01), 3)

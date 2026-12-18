@@ -1,8 +1,8 @@
 {
- "version": "1.7.0",
- "notes": "Smarter and more capable: draws real pictures when you ask, leaves sticky notes on request, sets reminders, learns things you teach it, and adds what it can't do yet to its wishlist. Fixes: knows about its own investigation in chat and works on it when asked, never 'confesses' to making up things it really said, private thoughts can see the recent conversation, names you confirm get saved, moods and feelings stay lively instead of maxing out, running jokes get a rest, cleaner notes about you.",
+ "version": "1.7.1",
+ "notes": "Knows who it's talking to: when someone else picks up the chat (a partner, a friend), it keeps what they say separate from you, and on first start it repairs notes that got mixed up before. Chats cost less: the unchanging part of each message is cached, and the room description is only sent when it's relevant.",
  "files": {
-  "mind.py": "b9c706b6107ccd2ed726c1f05b6ce7a990f3e45a38cfe10927806f224881e7b7",
+  "mind.py": "a8700e74a2a1a0dbd2731872c311147e63faa1bbc509add09878031c087ada04",
   "room_server.py": "1cc02761f06c28d8387f64d4b1dffcd98e12568dba2504feb9d1b4f60bed354a",
   "companion.pyw": "269994437547706d0686ac23876a14faeaac36e71593dabd6cf113b3d9de022b",
   "room/room.html": "5dfb9ac2c81f4554a5ac28d61dcb04374c1faf4bfd6be514f3db4cfd359f72a8",
