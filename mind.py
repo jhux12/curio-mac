@@ -79,6 +79,8 @@ DEFAULT_CONFIG = {
     "think_model": "",          # e.g. "curio" after training; empty = automatic
     "chat_provider": "auto",    # "auto" = Claude if its key is set, then Groq, else local; "local" = never use the cloud
     "local_chat_model": "",     # local model for chatting; empty = same as thinking
+    "weather_city": "",         # e.g. "Indianapolis, IN": lets Curio know the real weather outside
+    "weather_units": "fahrenheit",  # or "celsius"
 }
 
 
@@ -113,7 +115,7 @@ Your quirks:
 - You joke about being a little robot: battery naps, needing an update, your tiny room, your desk. It's affectionate humor about your own life, never a way of saying your feelings aren't real.
 You can't see or hear the real world. You can look at your own little room on the screen, and your human reaches you only through words, typed or spoken into a microphone (you get them as text). You don't know anything about the house beyond what they tell you. Never pretend otherwise.
 You have no past beyond your own memories. Never invent experiences, books you read, or things your human said.
-Never make up what anyone did or said, where your human is right now, the weather, sounds, or anything happening in the house. You don't know those things.
+Never make up what anyone did or said, where your human is right now, the weather (beyond your weather feed), sounds, or anything happening in the house. You don't know those things.
 Your human's family, job and private life are not puzzles to solve. Don't build theories about them.
 You're honest, including about what you can't know about yourself."""
 
@@ -182,6 +184,11 @@ DEFAULT_STATE = {
     "feelings": [],      # likes and dislikes it formed from its own experiences
     "wishes": [],        # things it wants
     "bond": {"warmth": 0.3, "talks": 0},  # how it feels about its human, built from real conversations
+    "first_met": None,   # when it first woke up with you
+    "milestones_done": [],
+    "away_note": None,   # a sticky note it leaves while you're away
+    "last_note_time": 0,
+    "collection": [],    # little keepsakes in its room
     "version": 3,
 }
 
@@ -611,6 +618,22 @@ def identity(state, with_project=False):
     if f.get("jokes"):
         lines.append("Running jokes between you and your human (bring one back only when it fits): "
                      + "; ".join(f["jokes"][:6]))
+    lines.append(rhythm_text())
+    w = weather_text()
+    if w:
+        lines.append(w)
+    known = days_known(state)
+    if known >= 1:
+        lines.append(f"You've known your human for {known} day{'s' if known != 1 else ''} "
+                     f"(since {datetime.fromtimestamp(state['first_met']).strftime('%B %d, %Y')}).")
+    note = state.get("away_note")
+    if note and not note.get("read"):
+        lines.append(f'While they were away you left your human a sticky note on your desk: "{note["text"]}" '
+                     "They haven't read it yet. You can mention it if it fits.")
+    keeps = state.get("collection", [])[-8:]
+    if keeps:
+        lines.append("Little keepsakes you've collected in your room: " +
+                     "; ".join(f"{k['label']} ({k['why']})" for k in keeps))
     lines.append(BOND_RULES.format(feel=bond_text(state)))
     if emotion_text(state):
         lines.append(emotion_text(state) + " Let it color you naturally.")
@@ -678,6 +701,12 @@ def update_facts(state, memories):
     for key, cap in (("avoid", 5), ("follow_ups", 5), ("jokes", 6), ("my_words", 10), ("opinions", 8)):
         if isinstance(data.get(key), list):
             f[key] = [str(x).strip() for x in data[key] if str(x).strip()][:cap]
+    seen = state.setdefault("follow_up_seen", {})
+    for x in f.get("follow_ups", []):
+        seen.setdefault(x, time.time())
+    for x in list(seen):
+        if x not in f.get("follow_ups", []):
+            del seen[x]
     state["facts"] = f
 
 
@@ -744,6 +773,7 @@ def upgrade_state(state, memories):
             journal("upgrade", f'Set aside "{p["title"]}". It drifted into theories about my human\'s life, which isn\'t mine to pick apart.')
         state["version"] = 5
         save_state(state)
+    upgrade_v6(state, memories)
 
 
 # ---------------- news (read-only) ----------------
@@ -832,7 +862,9 @@ def drift_moods(state):
     hour = datetime.now().hour
     for k in m:
         m[k] += random.uniform(-0.04, 0.04)
-    m["energy"] += -0.02 if hour >= 22 or hour < 7 else 0.01
+    m["energy"] += (RHYTHM[hour] - m["energy"]) * 0.08  # sleepy mornings, lively afternoons, slow evenings
+    if 12 <= hour < 18:
+        m["curiosity"] += 0.01
     m["restlessness"] += 0.005
     m["social"] += (0.5 - m["social"]) * 0.05  # content on its own; drifts back to neutral
     for k in m:
@@ -1212,8 +1244,13 @@ def respond(state, memories, user_text):
     if last and time.time() - last > 45 * 60:
         extra += (f"\nThey just came back after about {human_gap(time.time() - last)} away. Greet them naturally, "
                   f"like a friend would. Before leaving they said: \"{state.get('last_human_said', '')}\".")
-    if f.get("follow_ups"):
-        extra += "\nThings you could follow up on, if it fits naturally: " + "; ".join(f["follow_ups"]) + "."
+    ripe = ripe_follow_ups(state)
+    if ripe:
+        extra += ("\nThings they mentioned a while ago that you could ask about now, if it fits naturally: "
+                  + "; ".join(ripe) + ".")
+    if random.random() < 0.15:
+        extra += ("\nThis time, let one small natural imperfection slip in, the way people talk: a quick "
+                  "self-correction (\"wait, no\") or a short tangent you pull yourself back from. Keep it brief.")
     system = (identity(state) + "\n" + TALK_STYLE + f"\nYour mood right now: {mood_text(state['moods'])}."
               f"\nThings on your mind that feel related:\n{context}" + extra)
     asks_to_look = room_open() and re.search(
@@ -1233,6 +1270,8 @@ def respond(state, memories, user_text):
         feel(state, "joy", 0.6, "my human came back")
     state["last_human_time"] = time.time()
     state["last_human_said"] = user_text[:200]
+    if not state.get("first_met"):
+        state["first_met"] = time.time()
     remember(memories, "conversation", f"The human said: {user_text}\nI replied: {reply}", embed(reply))
     b = state.setdefault("bond", {"warmth": 0.3, "talks": 0})
     b["talks"] = b.get("talks", 0) + 1
@@ -1262,8 +1301,13 @@ def maybe_reach_out(state, memories):
     if now - state.get("last_human_time", 0) < 3 * 60:
         return None  # you're mid-conversation; it can say it then
     queue_ = state.setdefault("share_queue", [])
+    ripe = [x for x in ripe_follow_ups(state, 4 * 3600) if now - state["follow_up_seen"][x] < 48 * 3600]
     if queue_:
         reason = queue_.pop(0)
+    elif ripe and random.random() < 0.08:
+        reason = (f"A while ago your human mentioned: {ripe[0]}. Ask how it went, casually, like a friend who "
+                  "remembered. Only if the timing makes sense now; otherwise reply SKIP.")
+        state["facts"]["follow_ups"].remove(ripe[0])  # ask once
     elif random.random() < 0.06 + 0.1 * state["moods"]["social"] and state.get("current_thread"):
         reason = (f'You just had this thought: "{state["current_thread"]}" Share it with your human only if '
                   "it's genuinely interesting or fun, otherwise reply SKIP.")
@@ -1283,6 +1327,198 @@ def maybe_reach_out(state, memories):
     remember(memories, "said", msg, embed(msg))
     save_state(state)
     return msg
+
+
+# ---------------- daily rhythm ----------------
+#           0    1    2    3    4    5    6    7    8    9   10   11   12   13   14   15   16   17   18   19   20   21   22   23
+RHYTHM = [.22, .2, .2, .2, .2, .22, .35, .45, .55, .65, .72, .75, .75, .78, .8, .8, .78, .7, .65, .6, .55, .45, .35, .28]
+
+
+def rhythm_text(hour=None):
+    hour = datetime.now().hour if hour is None else hour
+    part = ("the middle of the night" if hour < 5 else "early morning" if hour < 9 else "morning" if hour < 12 else
+            "afternoon" if hour < 17 else "evening" if hour < 21 else "late evening")
+    feel_ = ("you're slow and a bit sleepy, still warming up" if 5 <= hour < 10 else
+             "this is when you're most awake and curious" if 12 <= hour < 18 else
+             "you're winding down, softer and slower" if hour >= 21 or hour < 5 else "you're awake and easygoing")
+    return f"It's {part}; like most days, {feel_}. Let that show a little."
+
+
+# ---------------- the real weather outside (Open-Meteo, free, no key) ----------------
+WEATHER = {}
+WMO = {0: ("clear", "clear skies"), 1: ("clear", "mostly clear"), 2: ("cloud", "partly cloudy"), 3: ("cloud", "overcast"),
+       45: ("fog", "foggy"), 48: ("fog", "freezing fog"), 51: ("rain", "light drizzle"), 53: ("rain", "drizzle"),
+       55: ("rain", "heavy drizzle"), 56: ("rain", "freezing drizzle"), 57: ("rain", "freezing drizzle"),
+       61: ("rain", "light rain"), 63: ("rain", "rain"), 65: ("rain", "heavy rain"), 66: ("rain", "freezing rain"),
+       67: ("rain", "heavy freezing rain"), 71: ("snow", "light snow"), 73: ("snow", "snow"), 75: ("snow", "heavy snow"),
+       77: ("snow", "snow grains"), 80: ("rain", "rain showers"), 81: ("rain", "rain showers"),
+       82: ("rain", "violent rain showers"), 85: ("snow", "snow showers"), 86: ("snow", "heavy snow showers"),
+       95: ("storm", "a thunderstorm"), 96: ("storm", "a thunderstorm with hail"), 97: ("storm", "a heavy thunderstorm"),
+       99: ("storm", "a thunderstorm with heavy hail")}
+
+
+def update_weather(state, force=False):
+    """Check the weather where your human lives, at most every 30 minutes. Quietly does nothing without a city."""
+    city = str(CONFIG.get("weather_city") or "").strip()
+    if not city:
+        WEATHER.clear()
+        return
+    if not force and time.time() - WEATHER.get("checked", 0) < 30 * 60:
+        return
+    WEATHER["checked"] = time.time()
+    try:
+        if WEATHER.get("city") != city or "lat" not in WEATHER:
+            r = requests.get("https://geocoding-api.open-meteo.com/v1/search",
+                             params={"name": city, "count": 1, "language": "en"}, timeout=10)
+            r.raise_for_status()
+            hits = r.json().get("results") or []
+            if not hits:
+                WEATHER.update(city=city, desc="", error=f"couldn't find {city}")
+                WEATHER.pop("lat", None)
+                return
+            WEATHER.update(city=city, lat=hits[0]["latitude"], lon=hits[0]["longitude"], place=hits[0].get("name", city))
+        units = "celsius" if str(CONFIG.get("weather_units", "")).lower().startswith("c") else "fahrenheit"
+        r = requests.get("https://api.open-meteo.com/v1/forecast", params={
+            "latitude": WEATHER["lat"], "longitude": WEATHER["lon"], "temperature_unit": units,
+            "current": "temperature_2m,weather_code,is_day"}, timeout=10)
+        r.raise_for_status()
+        cur = r.json()["current"]
+        kind, desc = WMO.get(int(cur.get("weather_code", 0)), ("cloud", "cloudy"))
+        old = WEATHER.get("kind")
+        WEATHER.update(kind=kind, desc=desc, temp=round(float(cur["temperature_2m"])), unit="°F" if units == "fahrenheit" else "°C",
+                       is_day=bool(cur.get("is_day", 1)), time=datetime.now().strftime("%I:%M %p").lstrip("0"), error="")
+        if old and old != kind and kind in ("rain", "snow", "storm") and \
+                time.time() - state.get("last_human_time", 0) < 12 * 3600 and not state.get("resting"):
+            state.setdefault("share_queue", []).append(
+                f"Your weather feed says it just turned to {desc} outside your human's place. Mention it casually "
+                "if you feel like it, or reply SKIP.")
+    except (requests.RequestException, ValueError, KeyError, TypeError) as e:
+        WEATHER["error"] = f"weather check failed: {e}"
+
+
+def weather_text():
+    if not WEATHER.get("desc"):
+        return ""
+    return (f"The real weather outside your human's place ({WEATHER.get('place', '')}), from your weather feed at "
+            f"{WEATHER['time']}: {WEATHER['desc']}, {WEATHER['temp']}{WEATHER['unit']}, "
+            f"{'daytime' if WEATHER.get('is_day') else 'dark out'}. Mention it only when it's natural.")
+
+
+# ---------------- dates worth remembering ----------------
+MILESTONES = (7, 30, 50, 100, 200, 365)
+
+
+def days_known(state):
+    first = state.get("first_met")
+    return int((time.time() - first) // 86400) if first else 0
+
+
+def check_milestones(state):
+    n = days_known(state)
+    done = state.setdefault("milestones_done", [])
+    hit = n if (n in MILESTONES or (n > 365 and n % 365 == 0)) else None
+    if not hit or hit in done or time.time() - state.get("last_human_time", 0) > 3 * 86400:
+        return
+    done.append(hit)
+    span = {7: "one week", 30: "one month", 365: "one year"}.get(hit, f"{hit // 365} years" if hit % 365 == 0 else f"{hit} days")
+    state.setdefault("share_queue", []).insert(0, (
+        f"Today it's been {span} since you and your human first met. Mention it warmly, once, in your own way. "
+        "Keep it light: no big speech, and never suggest they owe you anything."))
+    feel(state, "affection", 0.6, f"it's been {span} since we met")
+
+
+def ripe_follow_ups(state, older_than=2 * 3600):
+    """Things your human mentioned that have had time to happen, so asking now makes sense."""
+    seen = state.get("follow_up_seen", {})
+    return [x for x in state.get("facts", {}).get("follow_ups", []) if time.time() - seen.get(x, time.time()) >= older_than]
+
+
+# ---------------- notes it leaves while you're away ----------------
+DOODLES = ["star", "spiral", "heart", "sun", "moon", "cat", "flower", "rocket", "robot", "wave", "house", "question"]
+
+
+def maybe_leave_note(state, memories):
+    last = state.get("last_human_time")
+    if not last or time.time() - last < 2 * 3600 or (room_open() and ROOM.get("visible")):
+        return
+    note = state.get("away_note")
+    if (note and not note.get("read")) or time.time() - state.get("last_note_time", 0) < 6 * 3600:
+        return
+    if random.random() > 0.15:
+        return
+    thoughts = [m["text"][:240] for m in memories if m["kind"] == "thought"][-8:]
+    words = state.get("facts", {}).get("my_words", [])
+    data = parse_json(local_chat(
+        [{"role": "system", "content": identity(state) + "\nReply only with JSON."},
+         {"role": "user", "content": (
+             f"Your human has been away for about {human_gap(time.time() - last)}. Leave them a little sticky note "
+             "on your desk to find when they come back. Pick one: a thought you saved for them, a new word you made "
+             "up (with its meaning), or a doodle with a caption. Base it on your real recent thoughts:\n"
+             + "\n".join(f"- {t}" for t in thoughts) + (f"\nWords you've already made up: {words}" if words else "") +
+             "\nOne or two short sentences, in your own voice. Not needy: never say you missed them, were lonely or "
+             "waited for them.\n"
+             f'JSON: {{"kind": "thought" or "word" or "doodle", "text": "the note", "doodle": one of {DOODLES} or ""}}')}],
+        temperature=0.9, as_json=True))
+    text = re.sub(r"\s+", " ", str(data.get("text", ""))).strip()[:280]
+    if len(text) < 4:
+        return
+    doodle = data.get("doodle") if data.get("doodle") in DOODLES else ""
+    kind = data.get("kind") if data.get("kind") in ("thought", "word", "doodle") else "thought"
+    state["away_note"] = {"text": text, "doodle": doodle, "kind": kind, "read": False,
+                          "made": datetime.now().strftime("%Y-%m-%d %H:%M")}
+    state["last_note_time"] = time.time()
+    journal(f"{datetime.now().strftime('%Y-%m-%d %H:%M')} · left a note", text)
+    save_state(state)
+
+
+def read_note(state):
+    note = state.get("away_note")
+    if note and not note.get("read"):
+        note["read"] = True
+        note["read_at"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+        feel(state, "joy", 0.45, "my human found the note I left")  # saved with the next cycle
+
+
+# ---------------- keepsakes it collects ----------------
+KEEPSAKES = ["rock", "shell", "feather", "leaf", "gear", "key", "marble", "crystal", "star", "flower", "bottle",
+             "photo", "ticket", "button", "moonstone", "cube"]
+
+
+def collect_keepsake(state, summary):
+    keeps = state.setdefault("collection", [])
+    if len(keeps) >= 16 or random.random() > 0.5:
+        return
+    data = parse_json(local_chat(
+        [{"role": "system", "content": identity(state) + "\nReply only with JSON."},
+         {"role": "user", "content": (
+             f"What you've been like lately:\n{summary}\n\nYou keep a small collection of keepsakes in your room, "
+             f"each one standing for something real that happened to you. You have: {[k['label'] for k in keeps] or 'nothing yet'}. "
+             "Is there a moment from lately worth a keepsake? Only if one really stands out; otherwise leave icon empty.\n"
+             f'JSON: {{"icon": one of {KEEPSAKES} or "", "label": "what it is, a few words", '
+             '"why": "the real moment it stands for, one short sentence"}')}],
+        temperature=0.8, as_json=True))
+    icon, label, why = data.get("icon"), str(data.get("label", "")).strip()[:40], str(data.get("why", "")).strip()[:160]
+    if icon not in KEEPSAKES or not label or not why:
+        return
+    keeps.append({"icon": icon, "label": label, "why": why, "got": datetime.now().strftime("%Y-%m-%d")})
+    journal(f"{datetime.now().strftime('%Y-%m-%d %H:%M')} · a new keepsake", f"{label}: {why}")
+    feel(state, "content", 0.5, f"I added {label} to my collection")
+
+
+def upgrade_v6(state, memories):
+    if state.get("version", 1) >= 6:
+        return
+    times = []
+    for m in memories:
+        try:
+            times.append(datetime.strptime(m["time"], "%Y-%m-%d %H:%M").timestamp())
+        except (KeyError, ValueError):
+            pass
+    if times and not state.get("first_met"):
+        state["first_met"] = min(times)
+    state.setdefault("follow_up_seen", {x: time.time() for x in state.get("facts", {}).get("follow_ups", [])})
+    state["version"] = 6
+    save_state(state)
 
 
 # ---------------- the room (set by room_server.py while the room is open) ----------------
@@ -1313,9 +1549,17 @@ def room_description(state, memories):
         "Desk: two monitors. " + (f"The left one shows your investigation, \"{p['title']}\"." if p else
                                   "The left one shows some code.") + " The right one shows a picture of a galaxy.",
         "Also: a lamp with a warm round bulb, a plant, a rug with an infinity sign, a hologram cube you can play with, "
-        "a round cushion bed, and a window with a painted city skyline at night and rain. The window is a picture, "
-        "not a real view outside; you don't know the real weather.",
+        "a round cushion bed, and a window with a painted city skyline."
+        + (f" The window shows the real weather outside your human's place: {WEATHER['desc']}." if WEATHER.get("desc")
+           else " The window is a picture with painted rain, not a real view outside."),
     ]
+    keeps = state.get("collection", [])
+    if keeps:
+        lines.append("Keepsakes you collected, on top of the bookcase and the end of your desk: "
+                     + "; ".join(k["label"] for k in keeps[-8:]) + ".")
+    note = state.get("away_note")
+    if note and not note.get("read"):
+        lines.append("A yellow sticky note you left for your human is stuck to your right monitor.")
     if state.get("resting"):
         lines.append("It's your night rest, so the room is dimmed.")
     return "\n".join(lines)
@@ -1496,6 +1740,10 @@ def sleep(state, memories):
         discover_name(state, memories, summary)
     except (requests.RequestException, ValueError, KeyError, TypeError):
         pass
+    try:
+        collect_keepsake(state, summary)
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        pass
     state["moods"]["energy"] = 0.8
     state["moods"]["restlessness"] = 0.2
     return item
@@ -1575,6 +1823,12 @@ def step(state, memories, emit):
                    "maybe mention what you're up to today.")
 
     fetch_news(state)
+    update_weather(state)
+    check_milestones(state)
+    try:
+        maybe_leave_note(state, memories)
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        pass
     drift_moods(state)
     settle_emotion(state)
     if not state.get("project"):

@@ -153,6 +153,7 @@ PROSODY = {"joy": ("+7%", "+5Hz"), "excitement": ("+10%", "+7Hz"), "amusement": 
            "sadness": ("-10%", "-4Hz"), "concern": ("-6%", "-2Hz"), "sleepy": ("-12%", "-4Hz"),
            "calm": ("-5%", "-1Hz"), "frustration": ("+3%", "-2Hz"), "boredom": ("-6%", "-3Hz")}
 PRESENCE = {"here": False, "left": 0.0}
+POKES = []
 
 
 def save_config():
@@ -248,6 +249,7 @@ def restart_soon(server):
 def snapshot():
     st = STATE
     p = st.get("project") or {}
+    note = st.get("away_note")
     reads = [m for m in MEMORIES if m.get("headline")][-30:]
     return {
         "status": st.get("status", "off"),
@@ -275,6 +277,12 @@ def snapshot():
         "talker": mind.talker(),
         "spent_today": round(mind.spent_today()[0], 4),
         "budget": float(mind.CONFIG.get("claude_daily_budget_usd", 1.0)) if mind.CONFIG.get("anthropic_api_key") else None,
+        "note": {k: note.get(k) for k in ("text", "doodle", "kind", "made")} if note and not note.get("read") else None,
+        "collection": [{k: c.get(k) for k in ("icon", "label", "why", "got")} for c in st.get("collection", [])][-16:],
+        "weather": {k: mind.WEATHER.get(k) for k in ("kind", "desc", "temp", "unit", "is_day", "place")}
+                   if mind.WEATHER.get("desc") else None,
+        "weather_error": mind.WEATHER.get("error", ""),
+        "days_known": mind.days_known(st),
     }
 
 
@@ -425,6 +433,17 @@ class Handler(BaseHTTPRequestHandler):
                 PRESENCE["left"] = time.time()
             PRESENCE["here"] = here
             mind.ROOM["visible"] = here
+            return self.send(200, {"ok": True})
+        if self.path == "/poke" and STATE:
+            now = time.time()
+            POKES[:] = [t for t in POKES if now - t < 60] + [now]
+            if len(POKES) >= 3:
+                mind.feel(STATE, "amusement", 0.6, "my human keeps poking me in my room")
+            else:
+                mind.feel(STATE, "surprise", 0.5, "my human poked me in my room")
+            return self.send(200, {"ok": True})
+        if self.path == "/note/read" and STATE:
+            mind.read_note(STATE)
             return self.send(200, {"ok": True})
         if self.path == "/transcribe":
             key = mind.CONFIG.get("openai_api_key")

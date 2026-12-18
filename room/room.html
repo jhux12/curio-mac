@@ -3,15 +3,15 @@
 <style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#0c0e16;--panel:#121522;--line:#28283d;--ink:#eef0ff;--muted:#9297b4;--purple:#b38aff;--cyan:#63e6ed} body{margin:0;background:radial-gradient(ellipse at 25% 0,#1c1730 0,transparent 42%),var(--bg);color:var(--ink);font:14px/1.45 'Segoe UI',system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;color:inherit;background:#191c2a;border:1px solid var(--line);border-radius:10px;padding:10px 14px}button:hover{background:#26243a;border-color:#7862b0}button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}button:disabled{opacity:.45;cursor:default}.app{max-width:1600px;margin:auto;padding:22px 26px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:45px;height:45px;display:grid;place-items:center;border:1px solid #584181;border-radius:14px;background:#211a35;color:#c99aff;font-size:36px;line-height:1}.brand b{font-size:21px;letter-spacing:-.8px}.brand small,.muted{color:var(--muted);font-size:12px}.mode{font-size:12px;font-weight:650;display:flex;align-items:center;gap:8px}.dot{height:8px;width:8px;background:#eab66d;border-radius:50%;box-shadow:0 0 10px #eab66d88}.mode.live .dot{background:var(--cyan);box-shadow:0 0 10px #63e6ed88}.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(330px,1fr);gap:18px;align-items:stretch}.panel{border:1px solid var(--line);background:var(--panel);border-radius:18px;overflow:hidden;min-width:0}.roomhead{padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}.eyebrow{font-size:10px;letter-spacing:1.6px;font-weight:750;color:var(--muted);text-transform:uppercase}.roomhead strong{font-size:16px}.pill{font-size:11px;border:1px solid #41415d;background:#1c2031;border-radius:20px;padding:5px 10px;color:#c6c8e2;white-space:nowrap}.stage{position:relative;background:#100e20;overflow:hidden}.stage svg{display:block;width:100%;height:auto;user-select:none}.roomlabel{position:absolute;left:14px;top:13px;background:#101323d9;border:1px solid #3c395a;border-radius:9px;padding:7px 10px;pointer-events:none;font-size:11px;max-width:65%}.roomlabel b{color:var(--cyan);display:block;font-size:13px}.tip{position:absolute;bottom:10px;left:12px;color:#adb3ca;font-size:10px;background:#101323c9;padding:5px 8px;border-radius:7px;pointer-events:none}.actions{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px}.actions button{flex:1;min-width:88px;padding:10px 8px;font-size:12px;white-space:nowrap}.actions button.active{border-color:#a779e9;background:#31234d;color:#e1ceff}.actions button span{display:block;font-size:17px;color:var(--purple);line-height:1.2;margin-bottom:5px}.roomfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 16px 15px;color:var(--muted);font-size:11px}.roomfoot label{cursor:pointer;display:flex;align-items:center;gap:7px}input[type=checkbox]{accent-color:#a779e9}.right{display:flex;flex-direction:column}.profile{padding:20px 19px 16px;border-bottom:1px solid var(--line)}.profiletop{display:flex;align-items:center;justify-content:space-between;gap:12px}.profiletop h1{font-size:25px;margin:0;letter-spacing:-1px}.status{color:var(--cyan);font-size:12px}.meters{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:17px}.meterhead{display:flex;justify-content:space-between;font-size:11px;color:#bfc3dd;margin-bottom:6px}.track{height:5px;border-radius:8px;background:#292b40;overflow:hidden}.fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#8e59e5,#cba1ff);transition:width .4s}.fill.cyan{background:linear-gradient(90deg,#347eac,#61e8ea)}.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}.tabs button{flex:1;background:transparent;border:0;border-radius:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 4px;font-size:12px}.tabs button.active{border-bottom-color:var(--purple);color:var(--ink)}.view{padding:15px;display:none;min-height:245px;height:350px;overflow:auto;scrollbar-color:#44415e transparent}.view.active{display:block}.bubble{display:flex;gap:9px;margin-bottom:17px;align-items:flex-start}.avatar{width:29px;height:29px;border-radius:10px;background:#2c2146;color:#d6b0ff;display:grid;place-items:center;font-size:20px;flex-shrink:0}.bubble.you .avatar{background:#203949;color:#85deed;font-size:12px}.bubble b{font-size:12px}.time{color:var(--muted);font-size:10px;margin-left:7px}.body{margin-top:5px;color:#d6d9eb;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.composer{margin-top:auto;padding:12px 15px 15px;border-top:1px solid var(--line)}.composer form{display:flex;gap:8px}.composer input{min-width:0;flex:1;border:1px solid #45405c;border-radius:10px;background:#10131e;padding:12px;color:var(--ink)}.send{background:#8c60d5;border-color:#a47ae9;color:white;font-weight:650}.note{margin-top:8px;font-size:10px;color:var(--muted)}.card{padding:13px;border:1px solid #2e3047;background:#171a28;border-radius:11px;margin-bottom:10px}.card strong{display:block;font-size:13px;margin-bottom:5px}.card p{margin:0;color:var(--muted);font-size:12px}.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px;color:var(--muted);font-size:11px}.bottom button{padding:6px 10px;font-size:11px}.station{cursor:pointer}.station:hover .station-ring,.station:focus .station-ring{stroke:#c7acff;stroke-width:3;opacity:1}.station-ring{fill:#ad85ff12;stroke:#a594d7;stroke-width:1.5;stroke-dasharray:5 5;opacity:.55}.station:focus{outline:none}.blink{transform-box:fill-box;transform-origin:center;animation:blink 6s infinite}.walking #leftLeg{animation:stride .55s ease-in-out infinite alternate}.walking #rightLeg{animation:stride .55s ease-in-out infinite alternate-reverse}.walking #leftArm{animation:swing .55s ease-in-out infinite alternate-reverse}.walking #rightArm{animation:swing .55s ease-in-out infinite alternate}.limb{transform-box:fill-box;transform-origin:center 10%}.walking #bob{animation:bob .28s ease-in-out infinite alternate}#bob{animation:breathe 3s ease-in-out infinite}#sleepFace,#happyFace,#thinkFace,#book,#gamepad,#zzz,#thoughtFx{display:none}.sleeping #sleepFace,.sleeping #zzz,.playing #happyFace,.talking #happyFace,.reading #book,.playing #gamepad,.thinking #thinkFace,.thinking #thoughtFx,.researching #thinkFace,.researching #thoughtFx{display:block}.sleeping #normalFace,.playing #normalFace,.talking #normalFace,.thinking #normalFace,.researching #normalFace{display:none}.sleeping #bob{animation:breathe 4s ease-in-out infinite}.talking #mouthHappy{animation:talk .25s alternate infinite;transform-box:fill-box;transform-origin:center}.sleeping #leftLeg,.sleeping #rightLeg{transform:rotate(-25deg)}.float{animation:float 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.stars{animation:twinkle 4s ease-in-out infinite alternate}.rain{animation:rain 2s linear infinite}.paused *{animation-play-state:paused!important}@keyframes blink{0%,45%,48%,100%{transform:scaleY(1)}46.5%{transform:scaleY(.07)}}@keyframes stride{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}@keyframes swing{from{transform:rotate(-15deg)}to{transform:rotate(15deg)}}@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}@keyframes breathe{50%{transform:translateY(-3px)}}@keyframes float{50%{transform:translateY(-8px)}}@keyframes twinkle{from{opacity:.5}to{opacity:1}}@keyframes rain{to{transform:translateY(28px)}}@keyframes talk{from{transform:scaleY(.4)}to{transform:scaleY(1.5)}}@media(max-width:900px){.grid{grid-template-columns:1fr}.app{padding:12px}.view{height:300px}.top{margin-bottom:14px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .goal{margin:14px 0 0;padding:12px 13px;border:1px solid #4a3567;background:linear-gradient(180deg,#1b1530,#151324);border-radius:13px;display:none}.goal.on{display:block}.goal .gt{display:flex;align-items:center;gap:8px;color:#e58cff;font-weight:650;font-size:12px;letter-spacing:.3px}.goal .gname{margin:6px 0 9px;font-size:13px;color:#eae3ff}.goal .gbar{display:flex;align-items:center;gap:10px}.goal .gtrack{flex:1;height:7px;border-radius:9px;background:#2b2440;overflow:hidden}.goal .gfill{height:100%;width:0;background:linear-gradient(90deg,#c13cff,#ff6be6);box-shadow:0 0 12px #e05cff;transition:width .6s}.goal .gpct{font-size:12px;color:#cfc6ea;min-width:34px;text-align:right}.goal .gsofar{margin-top:8px;font-size:11.5px;color:#a9a3c6}.goal .gsofar b{color:#7fe3ee;font-weight:600}
-.voicebtn{font-size:12px;padding:7px 11px;border-radius:20px}.voicebtn.on{border-color:#5fd9e6;color:#bff6fb}.stage.night .nightveil{opacity:.55}.nightveil{opacity:0;transition:opacity 2s;pointer-events:none}.book{cursor:help}.book:hover{filter:brightness(1.4)}.deco{cursor:help}.deco:hover{filter:brightness(1.3)}.voiced #mouthHappy{animation:none!important}.mic{min-width:46px;font-size:18px;padding:8px 10px;border-radius:10px}.mic.on{background:#5b1f3a;border-color:#ff6bb5;box-shadow:0 0 14px #ff6bb580;animation:micpulse 1.2s ease-in-out infinite}@keyframes micpulse{50%{box-shadow:0 0 4px #ff6bb540}}.handsfree{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:11px;color:var(--muted);cursor:pointer}.handsfree[hidden]{display:none}#sadFace,#surpriseFace,#frustratedFace,#loveFace{display:none}.face-on #normalFace,.face-on #happyFace,.face-on #thinkFace,.face-on #sleepFace{display:none!important}.face-on.face-happy #happyFace,.face-on.face-think #thinkFace,.face-on.face-sleep #sleepFace,.face-on.face-normal #normalFace,.face-on.face-sad #sadFace,.face-on.face-surprise #surpriseFace,.face-on.face-frustrated #frustratedFace,.face-on.face-love #loveFace{display:block!important}.feelrow{margin-top:8px;font-size:12px;color:#d9c8ff;display:none}.feelrow.on{display:block}.feelrow b{color:#ff8ae2;font-weight:650}#emoFx{animation:float 2.5s ease-in-out infinite}
+.voicebtn{font-size:12px;padding:7px 11px;border-radius:20px}.voicebtn.on{border-color:#5fd9e6;color:#bff6fb}.stage.night .nightveil{opacity:.55}.nightveil{opacity:0;transition:opacity 2s;pointer-events:none}.book{cursor:help}.book:hover{filter:brightness(1.4)}.deco{cursor:help}.deco:hover{filter:brightness(1.3)}.voiced #mouthHappy{animation:none!important}#yawnMouth{display:none}.yawn #yawnMouth{display:block}.yawn #normalFace>path,.yawn #thinkFace>path{opacity:0}.yawn .blink{animation:none!important;transform:scaleY(.35)}.blinknow .blink{animation:qblink .18s!important}@keyframes qblink{50%{transform:scaleY(.07)}}.startle #bob{animation:hop .5s ease-out!important}.perk #bob{animation:perk .4s ease-out!important}@keyframes hop{30%{transform:translateY(-30px)}60%{transform:translateY(0)}80%{transform:translateY(-6px)}}@keyframes perk{40%{transform:translateY(-9px)}}.stretch #leftArm{animation:stretchL 1.9s ease-in-out!important}.stretch #rightArm{animation:stretchR 1.9s ease-in-out!important}@keyframes stretchL{35%,65%{transform:rotate(115deg)}}@keyframes stretchR{35%,65%{transform:rotate(-115deg)}}.keep{cursor:help}.keep:hover{filter:brightness(1.35)}.sticky{cursor:pointer;animation:stickypulse 2.4s ease-in-out infinite}.sticky:hover{filter:brightness(1.12)}@keyframes stickypulse{50%{filter:drop-shadow(0 0 6px #ffd86b)}}.stage.wx-clear .rain,.stage.wx-cloud .rain,.stage.wx-fog .rain{display:none}.stage.wx-snow .rain path{stroke:#fff;stroke-width:3;stroke-dasharray:1 10;stroke-linecap:round}.stage.wx-snow .rain{opacity:.6;animation-duration:6s}.stage.wx-storm .rain{opacity:.45}.stage.wx-fog .stars{opacity:.15}.stage.wx-day #moon{fill:#ffe9a8}.stage.wx-cloud #moon,.stage.wx-fog #moon,.stage.wx-rain #moon,.stage.wx-storm #moon,.stage.wx-snow #moon{opacity:.35}.notecard{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#05040fb0;z-index:5}.notecard[hidden]{display:none}.notecard .paper{background:#ffe27a;color:#3a2c10;width:min(340px,80%);padding:20px 20px 14px;border-radius:4px;box-shadow:0 12px 40px #0009;transform:rotate(-2deg);font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive}.stage .notecard svg{display:block;width:110px;height:110px;margin:0 auto 6px}.notecard p{margin:0 0 10px;font-size:16px;line-height:1.4}.notecard small{display:block;font-size:11px;opacity:.7;margin-bottom:10px}.notecard button{font:inherit;font-size:12px;background:#3a2c10;color:#ffe27a;border:0;border-radius:6px;padding:6px 12px;cursor:pointer}.mic{min-width:46px;font-size:18px;padding:8px 10px;border-radius:10px}.mic.on{background:#5b1f3a;border-color:#ff6bb5;box-shadow:0 0 14px #ff6bb580;animation:micpulse 1.2s ease-in-out infinite}@keyframes micpulse{50%{box-shadow:0 0 4px #ff6bb540}}.handsfree{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:11px;color:var(--muted);cursor:pointer}.handsfree[hidden]{display:none}.handsfree input{width:auto;flex:none;margin:0;min-width:0;padding:0}#sadFace,#surpriseFace,#frustratedFace,#loveFace{display:none}.face-on #normalFace,.face-on #happyFace,.face-on #thinkFace,.face-on #sleepFace{display:none!important}.face-on.face-happy #happyFace,.face-on.face-think #thinkFace,.face-on.face-sleep #sleepFace,.face-on.face-normal #normalFace,.face-on.face-sad #sadFace,.face-on.face-surprise #surpriseFace,.face-on.face-frustrated #frustratedFace,.face-on.face-love #loveFace{display:block!important}.feelrow{margin-top:8px;font-size:12px;color:#d9c8ff;display:none}.feelrow.on{display:block}.feelrow b{color:#ff8ae2;font-weight:650}#emoFx{animation:float 2.5s ease-in-out infinite}
 </style></head><body><main class="app"><header class="top"><div class="brand"><div class="logo">∞</div><div><b>Curio</b><br><small>Companion · always awake</small></div></div><div style="display:flex;gap:12px;align-items:center"><button class="voicebtn" id="updbtn" type="button" hidden>⟳ Check for updates</button><button class="voicebtn" id="voicebtn" type="button" hidden>🔈 Voice off</button><div class="mode" id="mode"><span class="dot"></span><span id="modeText">DEMO · NOT CONNECTED</span></div></div></header>
-<div class="grid"><section class="panel"><div class="roomhead"><div><div class="eyebrow">Virtual habitat</div><strong id="roomtitle">Curio’s room</strong></div><div id="clock" class="pill">Local time</div></div><div class="stage" id="stage"><svg id="scene" viewBox="0 0 1000 650" role="img" aria-label="Animated cartoon robot in a neon-lit virtual room">
+<div class="grid"><section class="panel"><div class="roomhead"><div><div class="eyebrow">Virtual habitat</div><strong id="roomtitle">Curio’s room</strong></div><div style="display:flex;gap:8px;align-items:center"><div id="wxpill" class="pill" hidden></div><div id="clock" class="pill">Local time</div></div></div><div class="stage" id="stage"><svg id="scene" viewBox="0 0 1000 650" role="img" aria-label="Animated cartoon robot in a neon-lit virtual room">
 <defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#26203e"/><stop offset="1" stop-color="#161a30"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#333149"/><stop offset="1" stop-color="#181b2e"/></linearGradient><linearGradient id="side" x2="1" y2="0"><stop stop-color="#181729"/><stop offset="1" stop-color="#25203a"/></linearGradient><linearGradient id="glass" x2=".2" y2="1"><stop stop-color="#0b1835"/><stop offset="1" stop-color="#45315e"/></linearGradient><linearGradient id="shell" x2=".85" y2="1"><stop stop-color="#f1eaff"/><stop offset=".47" stop-color="#b6a8d9"/><stop offset="1" stop-color="#68618f"/></linearGradient><linearGradient id="face" x2=".2" y2="1"><stop stop-color="#252342"/><stop offset="1" stop-color="#090f1e"/></linearGradient><linearGradient id="eye" x2="0" y2="1"><stop stop-color="#ac7aff"/><stop offset="1" stop-color="#57eafa"/></linearGradient><linearGradient id="desk" x2="0" y2="1"><stop stop-color="#615078"/><stop offset="1" stop-color="#332a4a"/></linearGradient><radialGradient id="lamp"><stop stop-color="#fff2be"/><stop offset=".8" stop-color="#ffc37e"/><stop offset="1" stop-color="#d68068"/></radialGradient><radialGradient id="rug"><stop stop-color="#543764"/><stop offset="1" stop-color="#30263f"/></radialGradient><filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="soft"><feGaussianBlur stdDeviation="10"/></filter><clipPath id="windowClip"><rect x="735" y="47" width="191" height="220" rx="8"/></clipPath></defs>
 <!-- Architecture -->
 <rect width="1000" height="650" fill="#131626"/><path d="M0 0H1000V360H0Z" fill="url(#wall)"/><path d="M0 0L88 46V335L0 400Z" fill="url(#side)"/><path d="M1000 0L950 46V335L1000 400Z" fill="#15172a"/><path d="M88 335H950L1000 408V650H0V408Z" fill="url(#floor)"/><path d="M88 335H950" stroke="#a66cfa" stroke-width="3" opacity=".6" filter="url(#glow)"/>
 <g stroke="#534966" stroke-width="1" opacity=".45"><path d="M0 435H1000M0 507H1000M0 588H1000"/><path d="M180 335L0 650M340 335L235 650M500 335V650M660 335L765 650M820 335L1000 650"/></g><ellipse cx="535" cy="421" rx="320" ry="28" fill="#9257f0" opacity=".13" filter="url(#soft)"/><ellipse cx="850" cy="456" rx="120" ry="35" fill="#4ddaf8" opacity=".11" filter="url(#soft)"/>
 <!-- Window and rain -->
-<rect x="727" y="39" width="207" height="236" rx="12" fill="#131727" stroke="#49c7e9" stroke-width="2" filter="url(#glow)"/><g clip-path="url(#windowClip)"><rect x="735" y="47" width="191" height="220" fill="url(#glass)"/><circle cx="870" cy="86" r="26" fill="#e5ddff" opacity=".85"/><g fill="#14162e"><path d="M735 220V145H763V178H781V123H810V165H830V139H859V191H885V151H913V220Z"/><path d="M735 240V198H756V181H780V207H806V174H829V193H850V179H873V205H898V185H926V267H735Z" fill="#22243e"/></g><g fill="#c9a3ff" opacity=".65" class="stars"><path d="M746 158h5v5h-5zm44-19h5v5h-5zm0 20h5v5h-5zm49 1h5v5h-5zm66 2h5v5h-5zm-48 47h5v5h-5zm-48-18h5v5h-5zm-45 20h5v5h-5zm139-2h5v5h-5z"/></g><g class="rain" stroke="#b9d6ff" opacity=".25" stroke-width="1.5"><path d="M750 30l-7 22m40-12l-7 22m53-27l-7 22m56-12l-7 22m42-30l-7 22M771 92l-7 22m38-5l-7 22m51-16l-7 22m70-20l-7 22M747 146l-7 22m47 20l-7 22m57-36l-7 22m56-20l-7 22m43-16l-7 22"/></g></g><path d="M830 46V267M735 156H926" stroke="#1b2238" stroke-width="6"/>
+<rect x="727" y="39" width="207" height="236" rx="12" fill="#131727" stroke="#49c7e9" stroke-width="2" filter="url(#glow)"/><g clip-path="url(#windowClip)"><rect x="735" y="47" width="191" height="220" fill="url(#glass)"/><circle id="moon" cx="870" cy="86" r="26" fill="#e5ddff" opacity=".85"/><g fill="#14162e"><path d="M735 220V145H763V178H781V123H810V165H830V139H859V191H885V151H913V220Z"/><path d="M735 240V198H756V181H780V207H806V174H829V193H850V179H873V205H898V185H926V267H735Z" fill="#22243e"/></g><g fill="#c9a3ff" opacity=".65" class="stars"><path d="M746 158h5v5h-5zm44-19h5v5h-5zm0 20h5v5h-5zm49 1h5v5h-5zm66 2h5v5h-5zm-48 47h5v5h-5zm-48-18h5v5h-5zm-45 20h5v5h-5zm139-2h5v5h-5z"/></g><g class="rain" stroke="#b9d6ff" opacity=".25" stroke-width="1.5"><path d="M750 30l-7 22m40-12l-7 22m53-27l-7 22m56-12l-7 22m42-30l-7 22M771 92l-7 22m38-5l-7 22m51-16l-7 22m70-20l-7 22M747 146l-7 22m47 20l-7 22m57-36l-7 22m56-20l-7 22m43-16l-7 22"/></g></g><path d="M830 46V267M735 156H926" stroke="#1b2238" stroke-width="6"/>
 <!-- Bookcase -->
 <rect x="105" y="82" width="173" height="270" rx="9" fill="#171829" stroke="#554267" stroke-width="3"/><rect x="117" y="95" width="149" height="244" rx="4" fill="#232033"/><g fill="#4b3e61"><rect x="111" y="155" width="161" height="8" rx="3"/><rect x="111" y="228" width="161" height="8" rx="3"/><rect x="111" y="300" width="161" height="8" rx="3"/></g><g stroke="#d28aff" stroke-width="2" opacity=".75" filter="url(#glow)"><path d="M118 163H264M118 236H264"/></g><g><rect x="125" y="113" width="16" height="42" rx="2" fill="#7865b3"/><rect x="145" y="121" width="19" height="34" rx="2" fill="#4e91a4"/><rect x="169" y="106" width="14" height="49" rx="2" fill="#aa7196"/><path d="M188 153l14-40 13 5-14 38z" fill="#b59a67"/><rect x="218" y="122" width="20" height="33" rx="2" fill="#615b8b"/><path d="M130 125h7m12 6h11m13-14h6m44 14h9" stroke="#d8c7df" opacity=".6"/></g><g><rect x="136" y="181" width="53" height="42" rx="6" fill="#121a2c" stroke="#6a76ab"/><circle cx="162" cy="202" r="13" stroke="#af84ff" fill="#40315e"/><ellipse cx="162" cy="202" rx="18" ry="6" transform="rotate(-25 162 202)" fill="none" stroke="#7cddec"/><rect x="209" y="181" width="38" height="43" rx="4" fill="#3e3453"/><text x="228" y="209" fill="#bb9cf4" font-size="26" text-anchor="middle">∞</text></g><g fill="#5f5987"><rect x="125" y="253" width="90" height="12" rx="3"/><rect x="137" y="269" width="102" height="12" rx="3" fill="#775c9b"/><rect x="123" y="285" width="91" height="12" rx="3" fill="#477e8d"/></g><rect x="132" y="316" width="120" height="16" rx="4" fill="#353048"/>
 <g id="bookLayer"></g>
@@ -23,6 +23,7 @@
 <!-- Desk -->
 <ellipse cx="650" cy="362" rx="211" ry="18" fill="#151522" opacity=".8"/><path d="M459 306H842L867 331H437Z" fill="url(#desk)" stroke="#7a6492" stroke-width="1.5"/><rect x="437" y="331" width="430" height="13" rx="4" fill="#221c35"/><path d="M444 344H860" stroke="#bd75ff" stroke-width="3" filter="url(#glow)"/><path d="M458 344V391H475V344M831 344V391H848V344" fill="#3a3654" stroke="#544b71"/><rect x="496" y="202" width="151" height="99" rx="7" fill="#111626" stroke="#655a89" stroke-width="3"/><rect x="653" y="190" width="153" height="111" rx="7" fill="#101625" stroke="#655a89" stroke-width="3"/><rect x="503" y="209" width="137" height="85" rx="3" fill="#1b2340"/><rect x="660" y="197" width="139" height="97" rx="3" fill="#171d37"/><g stroke-linecap="round" stroke-width="3" opacity=".8"><path d="M514 224h45m-45 9h30m-30 9h58m-52 9h36m-42 9h55m-55 9h27m-27 9h44" stroke="#9b82e7"/><path d="M585 224h43m-38 9h28m-38 9h44m-33 9h25m-36 9h48m-45 9h31" stroke="#54c7d6"/></g><g transform="translate(730 245)"><ellipse rx="44" ry="29" fill="#4e2c77" opacity=".7"/><ellipse rx="44" ry="14" transform="rotate(-27)" fill="none" stroke="#b983fc" stroke-width="4" opacity=".8"/><ellipse rx="32" ry="9" transform="rotate(-27)" fill="none" stroke="#6ee2ff" stroke-width="3"/><circle r="8" fill="#f0d5ff" filter="url(#glow)"/><g fill="#e2d4ff" class="stars"><circle cx="-49" cy="-26" r="2"/><circle cx="37" cy="-31" r="1.6"/><circle cx="51" cy="18" r="1.6"/><circle cx="-26" cy="31" r="1.7"/></g></g><path d="M570 300v13m160-13v13m-181 0h42m119 0h40" stroke="#9990b0" stroke-width="5" stroke-linecap="round"/><path d="M607 316h105l9 7H598Z" fill="#191d32" stroke="#8575c3"/><path d="M615 319h94" stroke="#63d8eb" stroke-dasharray="4 3"/><ellipse cx="747" cy="320" rx="11" ry="5" fill="#202237" stroke="#8c7bd1"/>
 <g id="screenLayer" display="none"><rect x="503" y="209" width="137" height="85" rx="3" fill="#160f2c"/><text x="512" y="224" font-size="8" fill="#e58cff" letter-spacing="1.2">INVESTIGATING</text><text id="scrT1" x="512" y="240" font-size="10" fill="#efe6ff"></text><text id="scrT2" x="512" y="253" font-size="10" fill="#efe6ff"></text><text id="scrT3" x="512" y="266" font-size="10" fill="#efe6ff"></text><rect x="512" y="277" width="118" height="5" rx="2.5" fill="#2c2346"/><rect id="scrBar" x="512" y="277" width="0" height="5" rx="2.5" fill="#e45cff" filter="url(#glow)"/></g>
+<g id="keepLayer"></g><g id="noteLayer"></g>
 <!-- Lamp table -->
 <rect x="304" y="306" width="96" height="13" rx="5" fill="#68537a"/><path d="M315 319v51m74-51v51" stroke="#48405e" stroke-width="10"/><ellipse cx="352" cy="304" rx="30" ry="6" fill="#2b243a"/><circle cx="352" cy="278" r="39" fill="#efad8a" opacity=".2" filter="url(#soft)"/><circle cx="352" cy="278" r="27" fill="url(#lamp)"/><path d="M340 266q13-15 24 0m-30 15q14 14 31 2" stroke="#cd896b" stroke-width="3" fill="none" opacity=".45"/>
 <g id="decoLayer"></g>
@@ -42,8 +43,8 @@
 <!-- Ears and head -->
 <path d="M-56-153Q-79-182-76-201Q-75-207-67-202L-31-169Z" fill="url(#shell)" stroke="#605079" stroke-width="3"/><path d="M-60-170l-10-24 26 23z" fill="#a66ce7"/><path d="M56-153Q79-182 76-201Q75-207 67-202L31-169Z" fill="url(#shell)" stroke="#605079" stroke-width="3"/><path d="M60-170l10-24-26 23z" fill="#79d4ed"/>
 <rect x="-75" y="-174" width="150" height="83" rx="39" fill="url(#shell)" stroke="#64577e" stroke-width="3"/><rect x="-63" y="-166" width="126" height="66" rx="30" fill="url(#face)" stroke="#29283c" stroke-width="2"/><path d="M-45-156Q-18-167 16-158" fill="none" stroke="#5b4e83" stroke-width="3" stroke-linecap="round" opacity=".75"/><circle cx="-73" cy="-134" r="17" fill="#29253f" stroke="#a781f7" stroke-width="4"/><circle cx="73" cy="-134" r="17" fill="#29253f" stroke="#a781f7" stroke-width="4"/><path d="M-83-135h20m126 0h20" stroke="#c8a3ff" stroke-width="3" stroke-linecap="round"/>
-<g id="normalFace"><g class="blink" fill="url(#eye)"><rect x="-40" y="-146" width="19" height="29" rx="10"/><rect x="21" y="-146" width="19" height="29" rx="10"/></g><path d="M-9-116q9 9 18 0" stroke="#b99bff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="happyFace" fill="none" stroke="url(#eye)" stroke-width="7" stroke-linecap="round"><path d="M-43-128q12-24 24 0m38 0q12-24 24 0"/><path id="mouthHappy" d="M-10-117q10 15 20 0" stroke="#c8a2ff" stroke-width="3"/></g><g id="thinkFace"><g class="blink" fill="url(#eye)"><rect x="-39" y="-145" width="19" height="28" rx="9"/><rect x="21" y="-148" width="19" height="22" rx="9"/></g><path d="M-8-114h16" stroke="#b99bff" stroke-width="3" stroke-linecap="round"/></g><g id="sleepFace" fill="none" stroke="#90c9f2" stroke-width="4" stroke-linecap="round"><path d="M-42-132q11 12 22 0m40 0q11 12 22 0"/><ellipse cy="-113" rx="5" ry="4"/></g><g fill="#be8af6" opacity=".65"><circle cx="-49" cy="-115" r="3"/><circle cx="49" cy="-115" r="3"/></g>
-<g id="sadFace"><g fill="url(#eye)"><rect x="-38" y="-138" width="17" height="19" rx="8"/><rect x="21" y="-138" width="17" height="19" rx="8"/></g><path d="M-44-146L-24-152M44-146L24-152" stroke="#b99bff" stroke-width="3" stroke-linecap="round"/><path d="M-9-108q9-8 18 0" stroke="#b99bff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="surpriseFace"><g fill="url(#eye)"><circle cx="-30" cy="-133" r="12"/><circle cx="30" cy="-133" r="12"/></g><ellipse cy="-110" rx="5" ry="6" fill="none" stroke="#b99bff" stroke-width="3"/></g><g id="frustratedFace"><g fill="url(#eye)"><rect x="-39" y="-138" width="19" height="16" rx="7"/><rect x="21" y="-138" width="19" height="16" rx="7"/></g><path d="M-44-152L-22-145M44-152L22-145" stroke="#b99bff" stroke-width="3" stroke-linecap="round"/><path d="M-9-112q4.5-4 9 0t9 0" stroke="#b99bff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="loveFace"><text x="-30" y="-121" font-size="30" text-anchor="middle" fill="url(#eye)">♥</text><text x="30" y="-121" font-size="30" text-anchor="middle" fill="url(#eye)">♥</text><path d="M-10-115q10 13 20 0" stroke="#c8a2ff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="emoFx" display="none"><text id="emoGlyph" x="-92" y="-178" font-size="28" font-weight="700" fill="#ff8ae2" filter="url(#glow)"></text></g><g id="book" transform="translate(0 -60)"><path d="M0 0q-22-15-43-10v34q22-3 43 10 21-13 43-10V-10Q22-15 0 0Z" fill="#bd9be8" stroke="#55406e" stroke-width="2"/><path d="M0 1v31M-35 0l24 7m-24 1l24 7m22-8 24-7M11 15l24-7" fill="none" stroke="#705c91" stroke-width="2"/></g><g id="gamepad" transform="translate(0 -53)"><path d="M-30-9q30-10 60 0l9 19q3 13-10 10L14 9H-14L-29 20q-13 3-10-10Z" fill="#33254b" stroke="#a28be1" stroke-width="2"/><path d="M-26 0h14m-7-7v14" stroke="#d6bcff" stroke-width="3"/><circle cx="20" cy="-2" r="4" fill="#6de6ed"/><circle cx="28" cy="5" r="4" fill="#ce8cff"/></g><g id="zzz" class="float" fill="#c7bbff" font-weight="700"><text x="70" y="-174" font-size="18">z</text><text x="88" y="-192" font-size="25">Z</text></g><g id="thoughtFx" class="float"><circle cx="79" cy="-180" r="4" fill="#a58ae4"/><circle cx="90" cy="-193" r="7" fill="#a58ae4"/><rect x="98" y="-228" width="42" height="33" rx="13" fill="#32254f" stroke="#ad91ff"/><text x="119" y="-205" fill="#e3d3ff" font-size="20" text-anchor="middle">?</text></g></g></g><rect class="nightveil" width="1000" height="650" fill="#05040f"/></svg><div class="roomlabel"><b id="activity">Wandering</b><span id="activityDetail">Choosing a place to explore</span></div><div class="tip" id="roomtip">Click the floor or a station to guide Curio.</div></div>
+<g id="gaze"><g id="normalFace"><g class="blink" fill="url(#eye)"><rect x="-40" y="-146" width="19" height="29" rx="10"/><rect x="21" y="-146" width="19" height="29" rx="10"/></g><path d="M-9-116q9 9 18 0" stroke="#b99bff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="happyFace" fill="none" stroke="url(#eye)" stroke-width="7" stroke-linecap="round"><path d="M-43-128q12-24 24 0m38 0q12-24 24 0"/><path id="mouthHappy" d="M-10-117q10 15 20 0" stroke="#c8a2ff" stroke-width="3"/></g><g id="thinkFace"><g class="blink" fill="url(#eye)"><rect x="-39" y="-145" width="19" height="28" rx="9"/><rect x="21" y="-148" width="19" height="22" rx="9"/></g><path d="M-8-114h16" stroke="#b99bff" stroke-width="3" stroke-linecap="round"/></g><g id="sleepFace" fill="none" stroke="#90c9f2" stroke-width="4" stroke-linecap="round"><path d="M-42-132q11 12 22 0m40 0q11 12 22 0"/><ellipse cy="-113" rx="5" ry="4"/></g><g fill="#be8af6" opacity=".65"><circle cx="-49" cy="-115" r="3"/><circle cx="49" cy="-115" r="3"/></g>
+<g id="sadFace"><g fill="url(#eye)"><rect x="-38" y="-138" width="17" height="19" rx="8"/><rect x="21" y="-138" width="17" height="19" rx="8"/></g><path d="M-44-146L-24-152M44-146L24-152" stroke="#b99bff" stroke-width="3" stroke-linecap="round"/><path d="M-9-108q9-8 18 0" stroke="#b99bff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="surpriseFace"><g fill="url(#eye)"><circle cx="-30" cy="-133" r="12"/><circle cx="30" cy="-133" r="12"/></g><ellipse cy="-110" rx="5" ry="6" fill="none" stroke="#b99bff" stroke-width="3"/></g><g id="frustratedFace"><g fill="url(#eye)"><rect x="-39" y="-138" width="19" height="16" rx="7"/><rect x="21" y="-138" width="19" height="16" rx="7"/></g><path d="M-44-152L-22-145M44-152L22-145" stroke="#b99bff" stroke-width="3" stroke-linecap="round"/><path d="M-9-112q4.5-4 9 0t9 0" stroke="#b99bff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="loveFace"><text x="-30" y="-121" font-size="30" text-anchor="middle" fill="url(#eye)">♥</text><text x="30" y="-121" font-size="30" text-anchor="middle" fill="url(#eye)">♥</text><path d="M-10-115q10 13 20 0" stroke="#c8a2ff" stroke-width="3" fill="none" stroke-linecap="round"/></g><ellipse id="yawnMouth" cy="-111" rx="7" ry="9" fill="#1a1230" stroke="#c8a2ff" stroke-width="3"/></g><g id="emoFx" display="none"><text id="emoGlyph" x="-92" y="-178" font-size="28" font-weight="700" fill="#ff8ae2" filter="url(#glow)"></text></g><g id="book" transform="translate(0 -60)"><path d="M0 0q-22-15-43-10v34q22-3 43 10 21-13 43-10V-10Q22-15 0 0Z" fill="#bd9be8" stroke="#55406e" stroke-width="2"/><path d="M0 1v31M-35 0l24 7m-24 1l24 7m22-8 24-7M11 15l24-7" fill="none" stroke="#705c91" stroke-width="2"/></g><g id="gamepad" transform="translate(0 -53)"><path d="M-30-9q30-10 60 0l9 19q3 13-10 10L14 9H-14L-29 20q-13 3-10-10Z" fill="#33254b" stroke="#a28be1" stroke-width="2"/><path d="M-26 0h14m-7-7v14" stroke="#d6bcff" stroke-width="3"/><circle cx="20" cy="-2" r="4" fill="#6de6ed"/><circle cx="28" cy="5" r="4" fill="#ce8cff"/></g><g id="zzz" class="float" fill="#c7bbff" font-weight="700"><text x="70" y="-174" font-size="18">z</text><text x="88" y="-192" font-size="25">Z</text></g><g id="thoughtFx" class="float"><circle cx="79" cy="-180" r="4" fill="#a58ae4"/><circle cx="90" cy="-193" r="7" fill="#a58ae4"/><rect x="98" y="-228" width="42" height="33" rx="13" fill="#32254f" stroke="#ad91ff"/><text x="119" y="-205" fill="#e3d3ff" font-size="20" text-anchor="middle">?</text></g></g></g><rect class="nightveil" width="1000" height="650" fill="#05040f"/></svg><div class="notecard" id="notecard" hidden><div class="paper"><svg id="noteDoodle" viewBox="-50 -50 100 100" aria-hidden="true"></svg><p id="noteText"></p><small id="noteWhen"></small><button type="button" id="noteClose">Close</button></div></div><div class="roomlabel"><b id="activity">Wandering</b><span id="activityDetail">Choosing a place to explore</span></div><div class="tip" id="roomtip">Click the floor or a station to guide Curio.</div></div>
 <div class="actions" id="actions"><button data-act="wandering"><span>↝</span>Wander</button><button data-act="thinking"><span>✧</span>Think</button><button data-act="reading"><span>▤</span>Read</button><button data-act="researching"><span>⌘</span>Research</button><button data-act="playing"><span>◇</span>Play</button><button data-act="sleeping"><span>☾</span>Sleep</button></div><div class="roomfoot"><label><input type="checkbox" id="auto" checked> Autonomous activity</label><button id="pause" type="button">Pause animation</button></div></section>
 <aside class="panel right"><div class="profile"><div class="profiletop"><div><div class="eyebrow">Digital companion</div><h1><span id="myname">Curio</span> <span style="color:#b58cff;font-size:18px">∞</span></h1></div><div class="status" id="status">● Awake</div></div><div class="feelrow" id="feelrow"></div><div class="meters" id="meters"></div><div class="goal" id="goal"><div class="gt">◎ Current investigation</div><div class="gname" id="gname"></div><div class="gbar"><div class="gtrack"><div class="gfill" id="gfill"></div></div><div class="gpct" id="gpct"></div></div><div class="gsofar" id="gsofar"></div></div></div><nav class="tabs" aria-label="Companion details"><button data-tab="chat" class="active">Chat</button><button data-tab="thoughts">Thoughts</button><button data-tab="memory">Memory</button><button data-tab="interests">Mind</button></nav><div class="view active" id="chat" role="log" aria-live="polite"></div><div class="view" id="thoughts" role="log" aria-live="polite"></div><div class="view" id="memory"></div><div class="view" id="interests"></div><div class="composer"><form id="form"><input id="message" placeholder="Message Curio…" maxlength="2000" aria-label="Message Curio" autocomplete="off"><button type="button" class="mic" id="micbtn" title="Talk (click, speak, it sends when you pause)" hidden>🎤</button><button class="send" id="send">Send</button></form><label class="handsfree" id="hfrow" hidden><input type="checkbox" id="handsfree"> Hands-free: keep listening after each reply</label><div class="note" id="note">Demo replies are scripted. No AI model or original project files are used.</div></div></aside></div><footer class="bottom"><span id="footer">Independent prototype • no changes to your original companion</span><button id="end" hidden>Stop live preview</button><button id="reset">Reset demo</button></footer></main>
 <script>
@@ -62,9 +63,9 @@ function renderMemory(){const el=$('memory');el.replaceChildren();card(el,live?'
 function renderInterests(){const el=$('interests');el.replaceChildren();card(el,live?'Current interests':'Example interests',live?'Questions from the test copy of the original mind.':'Illustrative topics for the animation prototype.');for(const t of topics)card(el,'Open question',t);}
 function renderMeters(){const el=$('meters');if(!el.children.length){for(let [k,label] of Object.entries({curiosity:'Curiosity',energy:'Energy',restlessness:'Restlessness',social:'Social'})){let d=document.createElement('div');d.innerHTML='<div class="meterhead"><span>'+label+'</span><span id="v-'+k+'"></span></div><div class="track"><div class="fill '+(k==='energy'||k==='social'?'cyan':'')+'" id="f-'+k+'"></div></div>';el.append(d);}}for(let k of Object.keys(moods)){let n=Math.round(Math.max(0,Math.min(1,moods[k]))*100);$('v-'+k).textContent=n+'%';$('f-'+k).style.width=n+'%';}}
 function setAct(a,point){pendingAct=a;let p=point||stations[a]||[300+Math.random()*400,450+Math.random()*120];target={x:p[0],y:p[1]};nextChoice=performance.now()+8000+Math.random()*5500;document.querySelectorAll('#actions button').forEach(b=>b.classList.toggle('active',b.dataset.act===a));}
-function displayAct(a,moving){let cls=(moving?'walking':a)+(speaking?' voiced':'')+faceClass(a,moving);robot.setAttribute('class',cls);let d=detailFor(a);$('activity').textContent=moving?'Walking':d[0];$('activityDetail').textContent=moving?'Heading to '+(a==='wandering'?'a new spot':d[0].toLowerCase()):d[1];}
+function displayAct(a,moving){let cls=(moving?'walking':a)+(speaking?' voiced':'')+liveClass(a,moving);robot.setAttribute('class',cls);let d=detailFor(a);$('activity').textContent=moving?'Walking':d[0];$('activityDetail').textContent=moving?'Heading to '+(a==='wandering'?'a new spot':d[0].toLowerCase()):d[1];}
 function choose(){if(!live&&moods.energy<.26){setAct('sleeping');return;}if(live){setAct('idle',[300+Math.random()*420,455+Math.random()*100]);return;}let choices=['wandering','reading','researching','thinking','playing'];if(moods.restlessness>.65)choices.push('wandering','playing');if(!live&&moods.curiosity>.65)choices.push('reading','researching');setAct(choices[Math.floor(Math.random()*choices.length)]);}
-function frame(now){try{frameBody(now)}catch(e){reportError(e)}requestAnimationFrame(frame);lastFrame=performance.now()}let lastFrame=0;function frameBody(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused){let dx=target.x-pos.x,dy=target.y-pos.y,dist=Math.hypot(dx,dy),moving=dist>2;if(moving){let step=Math.min(dist,dt*115);pos.x+=dx/dist*step;pos.y+=dy/dist*step;}else{act=pendingAct;}let scale=.72+(pos.y-380)*.0022;robot.setAttribute('transform',`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) scale(${scale.toFixed(3)})`);displayAct(pendingAct,moving);if($('auto').checked&&now>nextChoice&&(!live||!['thinking','working','listening','sleeping','reading','playing','wandering','looking'].includes(lastBackendStatus)))choose();}}
+function frame(now){try{frameBody(now)}catch(e){reportError(e)}requestAnimationFrame(frame);lastFrame=performance.now()}let lastFrame=0;function frameBody(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused){let dx=target.x-pos.x,dy=target.y-pos.y,dist=Math.hypot(dx,dy),moving=dist>2;if(moving){let step=Math.min(dist,dt*115*walkPace());pos.x+=dx/dist*step;pos.y+=dy/dist*step;}else{act=pendingAct;}let scale=.72+(pos.y-380)*.0022;robot.setAttribute('transform',`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) scale(${scale.toFixed(3)})`);displayAct(pendingAct,moving);if($('auto').checked&&now>nextChoice&&(!live||!['thinking','working','listening','sleeping','reading','playing','wandering','looking'].includes(lastBackendStatus)))choose();}}
 function manual(a){$('auto').checked=false;setAct(a);}
 document.querySelectorAll('[data-act]').forEach(b=>{b.addEventListener('click',e=>{e.stopPropagation();manual(b.dataset.act);});if(b.tagName.toLowerCase()==='g')b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();manual(b.dataset.act);}});});
 scene.addEventListener('click',e=>{let p=scene.createSVGPoint();p.x=e.clientX;p.y=e.clientY;let q=p.matrixTransform(scene.getScreenCTM().inverse());if(q.y<370)return;$('auto').checked=false;setAct('wandering',[Math.max(85,Math.min(930,q.x)),Math.max(390,Math.min(590,q.y))]);});
@@ -304,6 +305,7 @@ function showEmotion(e) {
   row.append(b, document.createTextNode(e.cause && !e.cause.startsWith('just its mood') ? ' · ' + e.cause : ''));
   const key = e.name + '|' + e.cause;
   if (key !== lastEmo) {
+    if (lastEmo && e.intensity >= 0.35) chirp(e.name);
     lastEmo = key;
     if (EMO_GLYPH[e.name] && e.intensity >= 0.35) {
       $('emoGlyph').textContent = EMO_GLYPH[e.name];
@@ -467,6 +469,215 @@ setInterval(() => {
 }, 300);
 if (live && micMode) { $('micbtn').hidden = false; $('hfrow').hidden = false; }
 
+// ======== feeling alive: body language, chirps, notes, keepsakes, weather ========
+const fx = {};  // short animations: name -> when it ends
+function fxOn(name, ms) { fx[name] = performance.now() + ms; }
+function fxActive(name) { return (fx[name] || 0) > performance.now(); }
+function liveClass(a, moving) {
+  let c = fxActive('startle') && !moving && a !== 'sleeping' ? ' face-on face-surprise startle' : fxActive('yawn') ? '' : faceClass(a, moving);
+  for (const k of ['blinknow', 'stretch', 'yawn', 'perk']) if (fxActive(k)) c += ' ' + k;
+  return c;
+}
+function walkPace() { return live ? .75 + .5 * Math.max(0, Math.min(1, moods.energy ?? .5)) : 1; }
+function robotScale() { return .72 + (pos.y - 380) * .0022; }
+function toScene(cx, cy) {
+  const m = scene.getScreenCTM(); if (!m) return null;
+  const p = scene.createSVGPoint(); p.x = cx; p.y = cy; return p.matrixTransform(m.inverse());
+}
+function showGlyph(t, ms = 2200) {
+  $('emoGlyph').textContent = t; $('emoFx').setAttribute('display', 'inline');
+  clearTimeout(showGlyph.timer); showGlyph.timer = setTimeout(() => $('emoFx').setAttribute('display', 'none'), ms);
+}
+
+// little sounds, made on the spot (they play when its voice is on)
+const CHIRPS = {
+  joy: [[880, 1320, .09], [1320, 1760, .1]], excitement: [[700, 1100, .06], [1000, 1400, .06], [1300, 1900, .08]],
+  amusement: [[900, 1000, .05], [1200, 1300, .05], [900, 1000, .05], [1300, 1500, .07]], pride: [[660, 990, .12], [990, 990, .14]],
+  affection: [[600, 900, .18, 'triangle'], [900, 760, .2, 'triangle']], curiosity: [[520, 950, .26]],
+  content: [[520, 620, .18, 'triangle']], calm: [[480, 540, .22, 'triangle']], sleepy: [[420, 240, .5, 'triangle']],
+  surprise: [[600, 1700, .12], [1700, 1500, .06]], concern: [[700, 480, .3, 'triangle']], sadness: [[640, 380, .42, 'triangle']],
+  frustration: [[260, 230, .12, 'square'], [0, 0, .05], [260, 220, .14, 'square']], boredom: [[460, 400, .32, 'triangle']],
+  notice: [[1050, 1350, .06]]
+};
+let lastChirp = 0;
+function chirp(kind, soft) {
+  const seq = CHIRPS[kind], now = performance.now();
+  if (!seq || !live || !voiceOn || speaking || voicePlaying || audioBlocked || document.hidden || now - lastChirp < 3000) return;
+  ensureAudio();
+  if (!audioCtx || audioCtx.state !== 'running') return;
+  lastChirp = now;
+  let t = audioCtx.currentTime + .02;
+  const vol = soft ? .035 : .07;
+  for (const [f1, f2, d, type] of seq) {
+    if (f1) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + d + .02);
+    }
+    t += d + .03;
+  }
+}
+
+// eyes: follow your mouse, glance at you while you type, look around on their own
+let mouse = {x: 0, y: 0, t: -1e9}, typingAt = -1e9, gaze = {x: 0, y: 0}, glance = {x: 0, y: 0, until: 0};
+document.addEventListener('pointermove', e => { mouse = {x: e.clientX, y: e.clientY, t: performance.now()}; }, {passive: true});
+function gazeTick() {
+  try {
+    const now = performance.now(), sc = robotScale(), hx = pos.x, hy = pos.y - 133 * sc;
+    let tx = 0, ty = 0;
+    if (pendingAct !== 'sleeping' && !paused) {
+      let q = null;
+      if (now - typingAt < 4000) { const r = $('message').getBoundingClientRect(); q = toScene(r.left + r.width / 2, r.top + r.height / 2); }
+      else if (now - mouse.t < 4000) q = toScene(mouse.x, mouse.y);
+      else if (now < glance.until) { tx = glance.x; ty = glance.y; }
+      if (q) { tx = q.x - hx; ty = q.y - hy; }
+    }
+    const gx = Math.max(-1, Math.min(1, tx / 260)) * 7, gy = Math.max(-1, Math.min(1, ty / 220)) * 4;
+    gaze.x += (gx - gaze.x) * .18; gaze.y += (gy - gaze.y) * .18;
+    const g = $('gaze');
+    if (g) g.setAttribute('transform', 'translate(' + gaze.x.toFixed(2) + ' ' + gaze.y.toFixed(2) + ')');
+  } catch (e) { /* a missed frame of eye movement doesn't matter */ }
+  requestAnimationFrame(gazeTick);
+}
+requestAnimationFrame(gazeTick);
+
+// it notices when you start typing
+let lastNotice = 0;
+$('message').addEventListener('input', () => {
+  const now = performance.now(), fresh = now - typingAt > 6000;
+  typingAt = now;
+  if (fresh && pendingAct !== 'sleeping' && !paused) {
+    fxOn('perk', 400);
+    if (now - lastNotice > 20000) { lastNotice = now; chirp('notice', true); }
+  }
+});
+
+// poke it
+$('stage').addEventListener('click', e => {
+  if (!scene.contains(e.target)) return;
+  const q = toScene(e.clientX, e.clientY); if (!q) return;
+  const sc = robotScale();
+  if (Math.abs(q.x - pos.x) > 80 * sc || q.y > pos.y + 10 || q.y < pos.y - 215 * sc) return;
+  e.stopPropagation();
+  if (pendingAct === 'sleeping') { fxOn('perk', 400); return; }  // a sleepy stir, no fuss
+  fxOn('startle', 900); showGlyph('!', 1200); chirp('surprise');
+  if (live && online) api('/poke', {}).catch(() => {});
+}, true);
+
+// fidgets: extra blinks, glances, yawns when it's late, stretches in the morning, the odd chirp
+setInterval(() => {
+  if (paused || document.hidden) return;
+  const a = pendingAct, moving = Math.hypot(target.x - pos.x, target.y - pos.y) > 2;
+  if (moving || a === 'sleeping' || speaking) return;
+  const now = performance.now(), h = new Date().getHours(), energy = moods.energy ?? .5, plain = !faceClass(a, false);
+  const late = h >= 21 || h < 7, morning = h >= 6 && h < 11;
+  if (Math.random() < .12) fxOn('blinknow', 200);
+  if (now >= glance.until && Math.random() < .2)
+    glance = Math.random() < .3 ? {x: 0, y: 0, until: now + 2500} : {x: (Math.random() * 2 - 1) * 300, y: (Math.random() * 2 - 1) * 140, until: now + 1200 + Math.random() * 2200};
+  if (plain && a !== 'talking' && !fxActive('yawn') && !fxActive('stretch') && Math.random() < (late || energy < .35 ? .012 : .002)) {
+    fxOn('yawn', 2200); if (late) chirp('sleepy', true);
+  } else if (!fxActive('stretch') && !fxActive('yawn') && a !== 'talking' && Math.random() < (morning ? .008 : .002)) fxOn('stretch', 1900);
+  else if (live && snap.emotion && Math.random() < 1 / 150) chirp(snap.emotion.name, true);
+}, 1000);
+
+// a sticky note it leaves you while you're away
+const DOODLE = {
+  star: ['M0-38L11-12 39-11 17 6 25 34 0 18-25 34-17 6-39-11-11-12Z'],
+  spiral: ['M0 0c5-5 12 0 9 7s-14 9-18 0 3-20 16-20 25 11 22 25-20 27-33 20-27-22-18-38'],
+  heart: ['M0 32C-40 6-36-28-14-30-4-31 0-22 0-18 0-22 4-31 14-30 36-28 40 6 0 32Z'],
+  sun: [[0, 0, 14], 'M0-24v-14M0 24v14M-24 0h-14M24 0h14M-17-17l-10-10M17 17l10 10M17-17l10-10M-17 17l-10 10'],
+  moon: ['M10-34A34 34 0 1 0 30 18 26 26 0 1 1 10-34Z'],
+  cat: ['M-26 32V-4L-34-34-12-18H12L34-34 26-4V32Z', [-10, 4, 3], [10, 4, 3], 'M-4 14l4 3 4-3M-30 12h-12M-30 18l-11 4M30 12h12M30 18l11 4'],
+  flower: [[0, -18, 10], [17, -4, 10], [10, 16, 10], [-10, 16, 10], [-17, -4, 10], [0, 0, 6], 'M0 26v14'],
+  rocket: ['M0-40C14-26 16-6 12 18H-12C-16-6-14-26 0-40Z', [0, -14, 6], 'M-12 6L-24 24-12 20M12 6L24 24 12 20M-6 18L0 34 6 18'],
+  robot: ['M-24-18H24V22H-24Z', [-10, -2, 5], [10, -2, 5], 'M-8 12h16M0-18v-12', [0, -33, 3], 'M-24 0h-8M24 0h8'],
+  wave: ['M-44 4q11-22 22 0t22 0 22 0 22 0', 'M-44 20q11-22 22 0t22 0 22 0 22 0'],
+  house: ['M-30 34V-2L0-30 30-2V34Z', 'M-8 34V12h16v22', 'M14-16v-14h8v22'],
+  question: ['M-14-16c0-18 28-18 28 0 0 12-14 12-14 26', [0, 30, 1.5]]
+};
+function drawDoodle(g, name, sw) {
+  for (const d of DOODLE[name] || []) {
+    const base = {fill: 'none', stroke: '#3a2c10', 'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'};
+    if (Array.isArray(d)) svg('circle', {...base, cx: d[0], cy: d[1], r: d[2]}, g);
+    else svg('path', {...base, d}, g);
+  }
+}
+let noteShownKey = '';
+function renderNote(n) {
+  const g = $('noteLayer'), key = n ? n.made + '|' + n.text : '';
+  if (g.dataset.key === key) return;
+  g.dataset.key = key; g.replaceChildren();
+  if (!n) return;
+  const s = svg('g', {class: 'sticky', transform: 'translate(780 270) rotate(7)', tabindex: 0, role: 'button', 'aria-label': 'Read the note left for you'}, g);
+  svg('rect', {x: -18, y: -18, width: 36, height: 34, rx: 2, fill: '#ffd86b', stroke: '#c9a440'}, s);
+  svg('rect', {x: -18, y: -18, width: 36, height: 7, fill: '#f5c94e'}, s);
+  if (n.doodle && DOODLE[n.doodle]) drawDoodle(svg('g', {transform: 'translate(0 3) scale(.2)'}, s), n.doodle, 9);
+  else svg('path', {d: 'M-12-4h22M-12 3h18M-12 10h14', stroke: '#8a6a20', 'stroke-width': 2, 'stroke-linecap': 'round'}, s);
+  tip(s, 'A note for you');
+  const open = e => { e.stopPropagation(); e.preventDefault(); openNote(n); };
+  s.addEventListener('click', open);
+  s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(e); });
+  if (noteShownKey !== key) { noteShownKey = key; holdNote((myName || 'Your companion') + ' left you a note on the desk. Click the yellow sticky note to read it.'); }
+}
+function openNote(n) {
+  const pic = $('noteDoodle');
+  pic.replaceChildren();
+  if (n.doodle && DOODLE[n.doodle]) { drawDoodle(pic, n.doodle, 4); pic.style.display = ''; } else pic.style.display = 'none';
+  $('noteText').textContent = n.text;
+  const t = new Date(String(n.made).replace(' ', 'T'));
+  $('noteWhen').textContent = '— ' + (myName || 'your companion') + (isNaN(t) ? '' : ', ' + t.toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'}));
+  $('notecard').hidden = false; $('noteClose').focus();
+  if (live && online) api('/note/read', {}).catch(() => {});
+  fxOn('perk', 400); chirp('joy');
+}
+$('noteClose').addEventListener('click', () => { $('notecard').hidden = true; });
+$('notecard').addEventListener('click', e => { if (e.target.id === 'notecard') $('notecard').hidden = true; });
+
+// keepsakes it collects; it rearranges them a little every day
+const KEEP_SLOTS = [[132, 81], [160, 81], [190, 81], [222, 81], [252, 81], [784, 320], [808, 320], [832, 320]];
+const KEEP_SHAPES = {
+  rock: [['ellipse', {cx: 0, cy: -6, rx: 10, ry: 6, fill: '#7d7a8c'}], ['ellipse', {cx: -3, cy: -8, rx: 4, ry: 2, fill: '#a5a2b5'}]],
+  shell: [['path', {d: 'M-10 0Q-12-15 0-16Q12-15 10 0Z', fill: '#f3c6a5', stroke: '#b98a6a'}], ['path', {d: 'M0-15V0M-6-13L-3 0M6-13L3 0', stroke: '#b98a6a', fill: 'none'}]],
+  feather: [['path', {d: 'M-6 0Q-8-14 4-22Q8-10-6 0Z', fill: '#9fd4ff'}], ['path', {d: 'M-6 0L3-19', stroke: '#5a9ac8', fill: 'none'}]],
+  leaf: [['path', {d: 'M-9-2Q-8-18 9-20Q8-4-9-2Z', fill: '#7cc98f'}], ['path', {d: 'M-9-2L7-18', stroke: '#4f9963', fill: 'none'}]],
+  gear: [['circle', {cx: 0, cy: -9, r: 9, fill: 'none', stroke: '#b8a7d8', 'stroke-width': 4, 'stroke-dasharray': '3 2.6'}], ['circle', {cx: 0, cy: -9, r: 6, fill: '#b8a7d8'}], ['circle', {cx: 0, cy: -9, r: 2.5, fill: '#1a1430'}]],
+  key: [['circle', {cx: -6, cy: -8, r: 4, fill: 'none', stroke: '#ffd36b', 'stroke-width': 2.5}], ['path', {d: 'M-2-8H10M7-8V-4M10-8V-4', stroke: '#ffd36b', 'stroke-width': 2.5, fill: 'none'}]],
+  marble: [['circle', {cx: 0, cy: -6, r: 6, fill: '#63e6ed'}], ['circle', {cx: -2, cy: -8, r: 1.8, fill: '#fff', opacity: .8}]],
+  crystal: [['path', {d: 'M0-24L7-12 4 0H-4L-7-12Z', fill: '#c79bff', stroke: '#8a5fd0'}], ['path', {d: 'M0-24V0', stroke: '#e6d3ff', opacity: .6}]],
+  star: [['path', {d: 'M0-21L3.5-13.5 12-13 5.5-7.5 7.5 0 0-4-7.5 0-5.5-7.5-12-13-3.5-13.5Z', fill: '#ffd86b', stroke: '#c9a440'}]],
+  flower: [['path', {d: 'M0 0V-12', stroke: '#5fb07a', 'stroke-width': 2}], ['circle', {cx: 0, cy: -16, r: 6, fill: '#ff9fd0'}], ['circle', {cx: 0, cy: -16, r: 2.5, fill: '#ffd86b'}]],
+  bottle: [['path', {d: 'M-5 0V-12Q-5-16-2-18V-23H2V-18Q5-16 5-12V0Z', fill: '#8fe3c8', opacity: .75, stroke: '#5fb3a0'}]],
+  photo: [['rect', {x: -9, y: -20, width: 18, height: 20, rx: 1, fill: '#efe6ff', transform: 'rotate(-6)'}], ['rect', {x: -7, y: -18, width: 14, height: 12, fill: '#6b5ba8', transform: 'rotate(-6)'}]],
+  ticket: [['rect', {x: -11, y: -10, width: 22, height: 10, rx: 2, fill: '#ff9fb3'}], ['path', {d: 'M4-10V0', stroke: '#a85a6e', 'stroke-dasharray': '2 2'}]],
+  button: [['circle', {cx: 0, cy: -6, r: 6, fill: '#ff8ae2'}], ['circle', {cx: -2, cy: -8, r: 1, fill: '#5b1f3a'}], ['circle', {cx: 2, cy: -8, r: 1, fill: '#5b1f3a'}], ['circle', {cx: -2, cy: -4, r: 1, fill: '#5b1f3a'}], ['circle', {cx: 2, cy: -4, r: 1, fill: '#5b1f3a'}]],
+  moonstone: [['path', {d: 'M2-20A9 9 0 1 0 8-6 7 7 0 1 1 2-20Z', fill: '#e5ddff'}]],
+  cube: [['path', {d: 'M0-20L9-15 0-10-9-15Z', fill: '#a58ae4'}], ['path', {d: 'M-9-15L0-10V0L-9-5Z', fill: '#6d58a8'}], ['path', {d: 'M9-15L0-10V0L9-5Z', fill: '#8b74c8'}]]
+};
+function renderKeeps(list) {
+  const g = $('keepLayer'), day = new Date().toDateString(), items = list.slice(-KEEP_SLOTS.length),
+    key = day + '|' + items.map(k => k.label).join('|');
+  if (g.dataset.key === key) return;
+  g.dataset.key = key; g.replaceChildren();
+  const slots = KEEP_SLOTS.map((s, i) => [hash(day + i), s]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  items.forEach((k, i) => {
+    const [x, y] = slots[i], f = svg('g', {class: 'keep', transform: 'translate(' + x + ' ' + y + ')'}, g);
+    for (const [tag, attrs] of KEEP_SHAPES[k.icon] || KEEP_SHAPES.rock) svg(tag, attrs, f);
+    tip(f, k.label + '\n' + k.why + (k.got ? '\nKept since ' + k.got : ''));
+  });
+}
+
+// the real weather outside, in the window and next to the clock
+function renderWeather(w) {
+  const st = $('stage');
+  for (const k of ['clear', 'cloud', 'fog', 'rain', 'snow', 'storm']) st.classList.toggle('wx-' + k, !!w && w.kind === k);
+  st.classList.toggle('wx-day', !!w && !!w.is_day);
+  const p = $('wxpill');
+  if (w) { p.hidden = false; p.textContent = w.temp + w.unit + ' · ' + w.desc; p.title = 'The real weather' + (w.place ? ' in ' + w.place : '') + ' (Open-Meteo)'; }
+  else p.hidden = true;
+}
+
 async function livePoll() {
   try {
     const d = await api('/state?since=' + seen);
@@ -475,13 +686,16 @@ async function livePoll() {
     $('status').textContent = '● ' + (online ? (statusWords[d.status] || d.status || 'Awake') : 'Waking up');
     $('mode').classList.toggle('live', online);
     $('modeText').textContent = online ? 'LIVE' : 'NOT READY';
-    if (!audioBlocked && performance.now() > noteHold) $('note').textContent = d.error || (online ? ('Thinking with ' + d.thinker + ' · talking with ' + d.talker + (d.budget ? ' · Claude today: $' + (d.spent_today || 0).toFixed(2) + ' of $' + d.budget.toFixed(2) : '') + (d.voice_error ? ' · ' + d.voice_error : d.voice ? ' · voice: ' + d.voice : '')) : 'Starting Curio…');
+    if (!audioBlocked && performance.now() > noteHold) $('note').textContent = d.error || (online ? ('Thinking with ' + d.thinker + ' · talking with ' + d.talker + (d.budget ? ' · Claude today: $' + (d.spent_today || 0).toFixed(2) + ' of $' + d.budget.toFixed(2) : '') + (d.voice_error ? ' · ' + d.voice_error : d.voice ? ' · voice: ' + d.voice : '') + (d.weather_error ? ' · ' + d.weather_error : '')) : 'Starting Curio…');
     if (d.moods && Object.keys(d.moods).length) { moods = d.moods; renderMeters(); }
     if (typeof d.name === 'string' && d.ready && d.name !== shownName) applyName(d.name);
     if (typeof d.voice_on === 'boolean') { voiceOn = d.voice_on; showVoice(); }
     $('stage').classList.toggle('night', !!d.resting);
     showEmotion(d.emotion);
-    if (d.ready) { renderProject(d.project); renderBooks(d.books || []); renderDeco(d.done || []); renderMind(); }
+    if (d.ready) {
+      renderProject(d.project); renderBooks(d.books || []); renderDeco(d.done || []); renderMind();
+      renderNote(d.note); renderKeeps(d.collection || []); renderWeather(d.weather);
+    }
     let fresh = false;
     for (const m of d.events || []) {
       seen = Math.max(seen, m.id);
