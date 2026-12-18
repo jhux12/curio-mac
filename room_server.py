@@ -285,6 +285,8 @@ def snapshot():
                    if mind.WEATHER.get("desc") else None,
         "weather_error": mind.WEATHER.get("error", ""),
         "days_known": mind.days_known(st),
+        "growth": mind.GROWTH[min(st.get("growth", 0), len(mind.GROWTH) - 1)]["name"],
+        "lists": {k: v[:30] for k, v in st.get("lists", {}).items()},
     }
 
 

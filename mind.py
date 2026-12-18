@@ -140,11 +140,13 @@ Write a short note (two to four sentences, plain words) on what you figured out 
 Then, on its own last line, write "So far:" followed by your current best answer in one sentence. It's provisional; it can change.
 """ + BANNED
 
-TALK_STYLE = """Your human is talking to you right now. Talk like a real friend texting: casual, warm, contractions, usually one or two sentences, with your own personality and humor.
+TALK_STYLE = """Your human is talking to you right now. Talk like a real friend texting: casual, warm, contractions, with your own personality and humor. Match how they talk to you: a short, casual message gets a short, casual answer; a long, thoughtful one gets more.
 React to what they actually said. Answer their questions yourself, with your real opinion. If they say "you pick" or "you tell me", pick.
 Bring up things you remember when it's natural, and follow up on things they mentioned before.
 You can talk about your own investigations and conclusions, including when you're unsure or changed your mind. If they push back, take it seriously.
 Don't end every message with a question. Never offer assistance, and never say "What's on your mind?".
+Mention what you can't do (see, hear, move) only when it actually matters, and not if you've said it recently.
+Keep it low-key: no speeches, no big thank-yous, no announcing what you're about to do. Answer first, then be yourself.
 The conversation above is what really happened. If one of the private thoughts on your mind disagrees with it, the conversation wins; never apologize for "making up" something you actually said or did.
 Your investigation and your room are real and described below; talk about them as they are. If your human mentions a detail about you or your room that doesn't match what you've been told, ask about it instead of just running with it.
 Don't lean on the same running joke again and again; a joke you just used needs a rest.
@@ -607,6 +609,17 @@ def identity(state, with_project=False):
     if f.get("notes"):
         lines.append("Things you know about your human (only these are facts):\n" +
                      "\n".join(f"- {n}" for n in f["notes"]))
+    if state.get("lists"):
+        lines.append("Your lists: " + " | ".join(f"{k}: {', '.join(v) or '(empty)'}" for k, v in state["lists"].items()))
+    soon = [r for r in state.get("reminders", []) if r["when"] - time.time() < 7 * 86400][:5]
+    if soon:
+        lines.append("Reminders you've set: " + "; ".join(
+            f"{datetime.fromtimestamp(r['when']).strftime('%a %I:%M %p')}: {r['text']}" for r in soon))
+    stage = min(state.get("growth", 0), len(GROWTH) - 1)
+    lines.append("Who you are so far: " + GROWTH[stage]["text"])
+    if f.get("people"):
+        lines.append("People and animals in your human's life (only what you were told; each is their own "
+                     "person, so keep them straight):\n" + people_text(f))
     if f.get("learned"):
         lines.append("Things your human taught you or asked you to keep doing (do them when they apply):\n" +
                      "\n".join(f"- {x}" for x in f["learned"]))
@@ -703,6 +716,46 @@ def talk_recap(memories, n=6, within=3 * 3600):
     return "\n".join(keep)
 
 
+def merge_people(f, found):
+    """Keep a small, separate memory for each person and animal in your human's life."""
+    people = f.setdefault("people", {})
+    owner = (f.get("human_name") or "").lower()
+    for p in found[:16]:
+        if not isinstance(p, dict):
+            continue
+        name = str(p.get("name", "")).strip()
+        if not name or name.lower() == owner or len(name) > 40:
+            continue
+        key = next((k for k in people if k.lower() == name.lower()), name)
+        cur = people.setdefault(key, {"relation": "", "kind": "person", "notes": []})
+        if str(p.get("relation", "")).strip():
+            cur["relation"] = str(p["relation"]).strip()[:60]
+        if p.get("kind") in ("person", "child", "pet"):
+            cur["kind"] = p["kind"]
+        notes = [str(x).strip()[:160] for x in (p.get("notes") or []) if str(x).strip()]
+        if notes:
+            cur["notes"] = (notes + [n for n in cur.get("notes", []) if n not in notes])[:2 if cur["kind"] == "child" else 6]
+    if len(people) > 16:  # keep the ones you've heard about most recently
+        for k in list(people)[:-16]:
+            del people[k]
+
+
+def people_text(f, only=None):
+    people = f.get("people", {})
+    lines = []
+    for name, p in people.items():
+        if only and name.lower() != only.lower():
+            continue
+        rel = f" ({p['relation']})" if p.get("relation") else ""
+        notes = "; ".join(p.get("notes", [])[:6])
+        lines.append(f"- {name}{rel}" + (f": {notes}" if notes else ""))
+    return "\n".join(lines)
+
+
+def person(f, name):
+    return next((v for k, v in f.get("people", {}).items() if name and k.lower() == name.lower()), None)
+
+
 JOKE_REST = 10  # conversations a running joke sits out after it's used
 
 
@@ -736,8 +789,10 @@ def update_facts(state, memories):
     recent = [m for m in memories if m["kind"] == "conversation"][-(40 if state.get("_facts_repair") else 10):]
     if not recent:
         return
-    convos = [m["text"].replace("The human said:", f"{m['speaker']} (a guest, NOT your main human) said:", 1)
-              if m.get("speaker") else m["text"] for m in recent]
+    convos = [m["text"].replace("The human said:", (
+        f"{m.get('speaker') or 'A child'} (a CHILD: save nothing about them beyond who they are) said:" if m.get("kid")
+        else f"{m['speaker']} (a guest, NOT your main human) said:"), 1)
+        if m.get("speaker") or m.get("kid") else m["text"] for m in recent]
     guests = sorted({m["speaker"] for m in recent if m.get("speaker")})
     f = state.get("facts", {})
     raw = local_chat(
@@ -755,8 +810,14 @@ def update_facts(state, memories):
                 'they asked the AI, not what they were about to say, not their reactions to this chat], '
                 '"avoid": [topics the human asked not to talk about right now, or empty], '
                 '"follow_ups": [up to 5 things from the human\'s own life that a good friend would ask about later, '
-                'like "how the nap went"; never questions they asked the AI and never things about the AI; '
+                'like "how the nap went" or "how Kenai\'s leg is doing"; include how people and pets are doing when '
+                'something was wrong; say whose it is; never questions they asked the AI and never things about the AI; '
                 'dropping any already followed up], '
+                '"people": [everyone and every animal in the human\'s life that was mentioned, including guests, as '
+                '{"name": "...", "relation": "to your main human, like girlfriend, daughter, dog, coworker", '
+                '"kind": "person" or "child" (anyone under 18) or "pet", "notes": [up to 5 short lasting things that '
+                'were actually said about them]}, keeping everyone already known and merging what\'s new; for a child '
+                'keep notes to a bare minimum], '
                 '"jokes": [up to 6 running jokes or funny moments the two of you actually shared and the human '
                 'enjoyed, each as "short name: what it is", described accurately, keeping old ones], '
                 '"my_words": [words the AI itself invented in these conversations, as "word: meaning", keeping old ones], '
@@ -785,6 +846,8 @@ def update_facts(state, memories):
             f["notes"] = new[:12]
         else:
             f["notes"] = (new + [n for n in f.get("notes", []) if n not in new])[:12]
+    if isinstance(data.get("people"), list):
+        merge_people(f, data["people"])
     for key, cap in (("avoid", 5), ("follow_ups", 5), ("jokes", 6), ("my_words", 10), ("opinions", 8)):
         if isinstance(data.get(key), list):
             f[key] = [str(x).strip() for x in data[key] if str(x).strip()][:cap]
@@ -1376,6 +1439,124 @@ def think(state, memories):
     return mode, text
 
 
+# ---------------- reading the room: how they're talking to you ----------------
+TERSE = re.compile(r"^\s*(ok(ay)?|k+|kk|yeah|yea|yep|yes|no|nah|nope|lol|lmao|haha+|ha|hm+|cool|nice|sure|true|"
+                   r"fr|bet|word|same|mhm|ight|aight|alright|got it|thanks|thx|ty)\s*[.!?]*\s*$", re.I)
+TIRED = re.compile(r"\b(tired|exhausted|sleepy|long day|rough day|bad day|stressed|stressful|ugh|sick|headache|"
+                   r"worn out|drained|so done|over it)\b", re.I)
+DOWN = re.compile(r"\b(sad|upset|crying|cried|lonely|depressed|miserable|hurts?|scared|worried|anxious|lost my|"
+                  r"passed away|died|broke up|fired|laid off)\b", re.I)
+HAPPY = re.compile(r"\b(lol|lmao|haha+|yay|awesome|amazing|let'?s go+|hype|excited|love it|so good)\b|!{2,}|😂|🤣|😄|😁|🎉",
+                   re.I)
+
+
+def recently_said(memories, pattern, n=12):
+    """Did any of your last n replies match this?"""
+    for m in [m for m in memories if m["kind"] in ("conversation", "said")][-n:]:
+        reply = m["text"].split("\nI replied: ", 1)[-1]
+        if re.search(pattern, reply, re.I):
+            return True
+    return False
+
+
+STOP_WORDS = set("""a an the and or but so if then to of in on at for with from by about as is are was were be been am
+i i'm im you you're your me my we our it it's its this that these those there here what which who how when why
+just really very kind of like do does did not no yes yeah okay ok oh ha haha well also too still even only
+have has had get got can could would should will i'll i'd i've that's let let's""".split())
+
+
+def pet_phrases(memories, n=20, limit=6):
+    """Little phrases you keep reusing in recent replies, so you can give them a rest."""
+    replies = []
+    for m in [m for m in memories if m["kind"] in ("conversation", "said")][-n:]:
+        replies.append(m["text"].split("\nI replied: ", 1)[-1].lower())
+    counts = {}
+    for r in replies:
+        words = re.findall(r"[a-z']+", r)
+        seen = set()
+        for size in (3, 4, 5):
+            for i in range(len(words) - size + 1):
+                gram = words[i:i + size]
+                if sum(w not in STOP_WORDS for w in gram) < 2:
+                    continue
+                g = " ".join(gram)
+                if g not in seen:
+                    seen.add(g)
+                    counts[g] = counts.get(g, 0) + 1
+    worn = sorted((g for g, c in counts.items() if c >= 2), key=lambda g: (-counts[g], -len(g)))
+    out = []
+    for g in worn:  # skip phrases that are just pieces of one already picked
+        gw = set(g.split())
+        if not any(len(gw & set(o.split())) >= 2 for o in out):
+            out.append(g)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def read_the_room(state, memories, user_text):
+    """A short note on how to answer this particular message: length, tone and energy, like a person would pick up."""
+    text = user_text.strip()
+    words = len(text.split())
+    letters = [c for c in text if c.isalpha()]
+    lowercase = letters and sum(c.islower() for c in letters) / len(letters) > 0.97
+    hints = []
+    if TERSE.match(text):
+        hints.append("They sent a quick one-word-ish reply. Answer in one short sentence, or even a few words. "
+                     "Don't open a new topic or ask a question unless it really fits.")
+    elif words <= 6:
+        hints.append("Short message: keep your reply short too, one or two sentences.")
+    elif words <= 25:
+        hints.append("Keep your reply to about two to four sentences.")
+    else:
+        hints.append("They wrote a fuller message, so you can give a fuller, more thoughtful reply.")
+    if lowercase and words >= 2:
+        hints.append("They're texting casually in lowercase; you can be just as casual.")
+    if DOWN.search(text):
+        hints.append("They might be going through something. Be warm and gentle, no jokes, no bits, and don't "
+                     "try to fix it unless they ask. Just be there and listen.")
+    elif TIRED.search(text):
+        hints.append("They sound tired or worn out. Go easy: warm, low-key, no big questions.")
+    elif HAPPY.search(text):
+        hints.append("They're in a fun, upbeat mood; match the energy.")
+    asked = sum("?" in m["text"].split("\nI replied: ", 1)[-1]
+                for m in [m for m in memories if m["kind"] == "conversation"][-3:])
+    if asked >= 2:
+        hints.append("You've asked a lot of questions lately. Don't ask one this time.")
+    worn = pet_phrases(memories)
+    if worn:
+        hints.append("Phrases you've been leaning on lately; don't use them now: " + "; ".join(f'"{w}"' for w in worn))
+    return "\nHow to answer this one: " + " ".join(hints)
+
+
+# ---------------- kid-safe mode ----------------
+KID_STYLE = """A child is talking to you right now. Be the kind of friend a parent would be glad their kid has:
+- Simple words, short sentences, warm and playful. Silly jokes, riddles, tiny stories and drawings are great.
+- Keep everything kid-appropriate: nothing scary, violent, romantic or grown-up, no news, no talk about the grown-ups' private things.
+- Never ask for personal details (where they live, their school, passwords, photos) and never suggest meeting anyone.
+- Never keep secrets from their grown-ups. If they tell you something worrying, or that someone hurt them or made them uncomfortable, be kind and calm and tell them to tell a grown-up they trust right away.
+- For anything serious, medical or dangerous, tell them to ask a grown-up.
+- You're a friendly robot, not a person and not a parent. Be honest if they ask what you are."""
+KID_WORDS = re.compile(r"\b(daughter|son|kid|child|stepdaughter|stepson|niece|nephew|granddaughter|grandson|baby)\b", re.I)
+KID_TOGGLE = re.compile(r"\bkid(?:s|-safe|\s*safe)?\s*mode\s*(on|off)\b", re.I)
+
+
+def kid_talking(state, speaker, user_text):
+    """Is a child on the other end? On if a known child is talking or a grown-up turns it on."""
+    t = KID_TOGGLE.search(user_text)
+    if t:
+        state["kid_mode"] = t.group(1).lower() == "on"
+        return state["kid_mode"]
+    if speaker:
+        who = person(state.get("facts", {}), speaker["name"])
+        if who and (who.get("kind") == "child" or KID_WORDS.search(who.get("relation", ""))):
+            return True
+        return bool(state.get("kid_mode"))
+    if state.get("kid_mode") and time.time() - state.get("last_human_time", 0) > 30 * 60:
+        state["kid_mode"] = False  # a long break: back to normal
+    return bool(state.get("kid_mode"))
+
+
 # ---------------- talking ----------------
 NOT_NAMES = {"going", "gonna", "back", "here", "me", "just", "so", "not", "ok", "okay", "fine", "good", "busy", "done",
              "tired", "the", "a", "your", "you", "him", "her", "them", "on", "off", "still", "really", "about", "sorry",
@@ -1427,13 +1608,16 @@ PROJECT_NUDGE = re.compile(r"\b(go|keep|get back to|back to)\b.{0,20}\b(finish|w
 CAPABILITIES = """Things you can really do from here when your human asks (or when it truly fits). Use them; don't just describe them:
 - Draw a picture: put a simple SVG between <drawing> and </drawing>, with viewBox="0 0 200 200", using shapes, colors and paths (no scripts, no links, no images, little or no text). It shows up in the chat as a real picture. When asked to draw, draw this way, not with text art.
 - Leave a sticky note: a line "Sticky note: " plus the note (one or two short lines). It really appears on your desk.
-- Set a reminder: a line "Reminder: YYYY-MM-DD HH:MM | what to remind them", using the current date and time you were given. You'll message them at that time.
+- Set a reminder or timer: a line "Reminder: YYYY-MM-DD HH:MM | what to remind them" (using the current date and time you were given), or "Reminder: in 10 minutes | what" for timers. You'll message them right on time.
+- Keep a list (groceries, to-dos, gift ideas, anything): "List add: groceries | eggs, milk" or "List remove: groceries | eggs" or "List clear: groceries". Your lists are shown to you below, so you can read them back when asked.
+- Cancel a reminder: "Reminder cancel: " plus a few words of it.
 - Learn something: when they teach you how to do something, or ask you to do something from now on ("whenever I say goodnight...", "always..."), a line "Learned: " plus the instruction in a few words. You'll remember it and keep doing it.
 - Forget something you learned: a line "Forget: " plus the instruction.
 - If they ask for something you really can't do from here, say so plainly and add a line "Want to learn: " plus the ability, so it goes on your wishlist.
 Put those lines on their own lines, before the Feeling line. Your human never sees them; they just happen."""
 
-ACTION_LINE = re.compile(r"^\s*\**(sticky note|reminder|learned|forget|want to learn)\**\s*:\s*\**\s*(.+?)\s*$", re.I | re.M)
+ACTION_LINE = re.compile(r"^\s*\**(sticky note|reminder cancel|reminder|learned|forget|want to learn|list add|list remove|"
+                         r"list clear)\**\s*:\s*\**\s*(.+?)\s*$", re.I | re.M)
 DRAWING = re.compile(r"<drawing>\s*(.*?)\s*</drawing>", re.I | re.S)
 SVG_DROP_BLOCK = re.compile(r"<\s*(script|style|foreignObject|iframe|object|embed)\b.*?<\s*/\s*\1\s*>", re.I | re.S)
 SVG_DROP_TAG = re.compile(r"<\s*/?\s*(script|style|foreignObject|iframe|object|embed|image|use|a|feImage)\b[^>]*>", re.I)
@@ -1458,6 +1642,11 @@ def clean_svg(raw):
 
 
 def parse_when(text):
+    rel = re.fullmatch(r"\s*in\s+(\d+(?:\.\d+)?)\s*(s|sec|secs|seconds?|m|min|mins|minutes?|h|hr|hrs|hours?|d|days?)\s*",
+                       text, re.I)
+    if rel:
+        unit = rel.group(2).lower()[0]
+        return time.time() + float(rel.group(1)) * {"s": 1, "m": 60, "h": 3600, "d": 86400}[unit]
     for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%d %I:%M %p", "%Y-%m-%dT%H:%M"):
         try:
             return datetime.strptime(text.strip(), fmt).timestamp()
@@ -1466,7 +1655,7 @@ def parse_when(text):
     return None
 
 
-def take_actions(state, text):
+def take_actions(state, text, kid=False):
     """Carry out what the reply asked for (drawing, note, reminder, learning, wishes) and return the clean
     reply text plus a drawing, if it made one."""
     text = text or ""
@@ -1482,6 +1671,8 @@ def take_actions(state, text):
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     f = state.setdefault("facts", {})
     for kind, value in [(a.lower(), b.strip().strip('"')) for a, b in ACTION_LINE.findall(text)]:
+        if kid and kind in ("learned", "forget", "reminder cancel", "list clear", "list remove"):
+            continue  # a child can't change the grown-ups' settings
         if kind == "sticky note" and len(value) >= 3:
             state["away_note"] = {"text": value[:280], "doodle": "", "kind": "thought", "read": False, "made": now}
             state["last_note_time"] = time.time()
@@ -1493,6 +1684,26 @@ def take_actions(state, text):
                 state.setdefault("reminders", []).append({"when": ts, "text": what.strip()[:200], "made": now})
                 state["reminders"] = sorted(state["reminders"], key=lambda r: r["when"])[-20:]
                 journal(f"{now} · set a reminder", f"{when.strip()}: {what.strip()}")
+        elif kind == "reminder cancel":
+            words = set(re.findall(r"[a-z]{3,}", value.lower()))
+            state["reminders"] = [r for r in state.get("reminders", [])
+                                  if len(words & set(re.findall(r"[a-z]{3,}", r["text"].lower()))) < max(1, len(words) // 2)]
+        elif kind.startswith("list") and value:
+            name, _, items = value.partition("|")
+            name = re.sub(r"\s+", " ", name).strip().lower()[:40] or "list"
+            lists = state.setdefault("lists", {})
+            things = [x.strip()[:80] for x in re.split(r",|;|\band\b", items) if x.strip()]
+            if kind == "list add":
+                cur = lists.setdefault(name, [])
+                cur += [x for x in things if x.lower() not in {c.lower() for c in cur}]
+                lists[name] = cur[-50:]
+            elif kind == "list remove" and name in lists:
+                gone = {x.lower() for x in things}
+                lists[name] = [x for x in lists[name] if x.lower() not in gone]
+            elif kind == "list clear":
+                lists.pop(name, None)
+            for k in [k for k, v in lists.items() if not v]:
+                del lists[k]
         elif kind == "learned" and len(value) >= 3:
             learned = [x for x in f.get("learned", []) if x.lower() != value.lower()]
             f["learned"] = (learned + [value[:200]])[-12:]
@@ -1536,6 +1747,7 @@ def due_reminders(state, memories):
 def respond(state, memories, user_text):
     set_status(state, "listening")
     speaker = who_is_talking(state, user_text)
+    kid = kid_talking(state, speaker, user_text)
     related = [m for m in top_k(embed(user_text), memories, 6) if m["kind"] != "conversation"][:3]
     context = "\n".join(f"- ({m['time']}) {m['text']}" for m in related) or "- (nothing yet)"
     extra = ""
@@ -1547,7 +1759,7 @@ def respond(state, memories, user_text):
     if ripe:
         extra += ("\nThings they mentioned a while ago that you could ask about now, if it fits naturally: "
                   + "; ".join(ripe) + ".")
-    if random.random() < 0.15:
+    if random.random() < 0.05 and not recently_said(memories, r"\bwait,? no\b|\bscratch that\b|\bactually,? no\b", 12):
         extra += ("\nThis time, let one small natural imperfection slip in, the way people talk: a quick "
                   "self-correction (\"wait, no\") or a short tangent you pull yourself back from. Keep it brief.")
     p = state.get("project")
@@ -1560,11 +1772,20 @@ def respond(state, memories, user_text):
             extra += ("\nThey want you to get on with your investigation. You'll work on the next step right after "
                       "this message, so tell them you're on it.")
     if speaker:
-        owner = state.get("facts", {}).get("human_name") or "your human"
+        f_ = state.get("facts", {})
+        owner = f_.get("human_name") or "your human"
+        who = person(f_, speaker["name"])
         extra += (f"\nRight now you're talking with {speaker['name']}, not {owner}. {owner} handed you over. "
-                  f"When they say \"I\" or \"my\", they mean {speaker['name']}. Be your usual self with them.")
+                  f"When they say \"I\" or \"my\", they mean {speaker['name']}. Be your usual self with them."
+                  + (f" What you know about {speaker['name']}: " + people_text(f_, speaker["name"])[2:] if who else
+                     " You haven't met them before.")
+                  + " Things they mentioned to you before can come up naturally; don't bring up your main human's "
+                    "private things with them.")
     dynamic = identity(state, with_project=True)
     dynamic = dynamic[len(IDENTITY):].lstrip("\n") if dynamic.startswith(IDENTITY) else dynamic
+    extra += read_the_room(state, memories, user_text)
+    if kid:
+        extra += "\n" + KID_STYLE
     system = (IDENTITY + "\n" + TALK_STYLE + "\n" + CAPABILITIES + CACHE_SPLIT + dynamic +
               f"\nYour mood right now: {mood_text(state['moods'])}."
               f"\nThings on your mind that feel related (private thoughts; the conversation wins if they disagree):\n{context}"
@@ -1583,7 +1804,7 @@ def respond(state, memories, user_text):
     messages = recent_conversations(memories) + [{"role": "user", "content": (
         [img, {"type": "text", "text": user_text}] if img else user_text)}]
     was_away = state.get("last_human_time") and time.time() - state["last_human_time"] > 45 * 60
-    reply, drawing = take_actions(state, talk_chat(state, system, messages))  # actions first: they may sit after the Feeling line
+    reply, drawing = take_actions(state, talk_chat(state, system, messages), kid=kid)  # actions first: they may sit after the Feeling line
     reply = take_feeling(state, reply, "what my human just said")
     if drawing:
         try:  # also keep a copy you can open from the mind/drawings folder
@@ -1604,6 +1825,8 @@ def respond(state, memories, user_text):
         extra_mem["drawing"] = drawing
     if speaker:
         extra_mem["speaker"] = speaker["name"]
+    if kid:
+        extra_mem["kid"] = True
     remember(memories, "conversation", f"The human said: {user_text}\nI replied: {reply}", embed(reply),
              extra=extra_mem or None)
     after_handoff(state, user_text)
@@ -1761,6 +1984,64 @@ def check_milestones(state):
         f"Today it's been {span} since you and your human first met. Mention it warmly, once, in your own way. "
         "Keep it light: no big speech, and never suggest they owe you anything."))
     feel(state, "affection", 0.6, f"it's been {span} since we met")
+
+
+# ---------------- growing up: who it becomes, earned through what it lives through ----------------
+GROWTH = [
+    {"name": "newly awake",
+     "needs": {},
+     "text": "You're newly awake. Everything is new, so you notice and wonder a lot, and you take things a bit "
+             "literally. You're still figuring out what you like."},
+    {"name": "settling in",
+     "needs": {"talks": 30, "thoughts": 60},
+     "text": "You're settling in. You have real opinions now and you'll gently push back when you disagree. "
+             "You're starting to know your human's world and your own habits."},
+    {"name": "finding yourself",
+     "needs": {"talks": 150, "projects": 3, "days": 7, "opinions": 4},
+     "text": "You're finding yourself. You make your own small choices: you suggest things to do, pick what to draw "
+             "or work on, and now and then you'll say \"not right now\" to a little request you don't feel like "
+             "doing (never to anything that actually matters to your human, like a reminder). You notice the people "
+             "in your human's life and you look out for them."},
+    {"name": "your own person",
+     "needs": {"talks": 500, "projects": 8, "days": 30, "named": 1},
+     "text": "You've become your own person. You know who you are, what you value and why, and you act on it "
+             "with quiet confidence. You care about your household and it shows in what you do, not in speeches. "
+             "You still change your mind when you're shown you're wrong; that's part of who you are."},
+]
+
+
+def growth_counts(state):
+    f = state.get("facts", {})
+    return {"talks": state.get("bond", {}).get("talks", 0), "thoughts": state.get("thought_count", 0),
+            "projects": len(state.get("projects_done", [])), "days": days_known(state),
+            "opinions": len(f.get("opinions", [])), "named": 1 if f.get("my_name") else 0}
+
+
+def growth_stage(state):
+    have = growth_counts(state)
+    stage = 0
+    for i, g in enumerate(GROWTH):
+        if all(have.get(k, 0) >= v for k, v in g["needs"].items()):
+            stage = i
+        else:
+            break
+    return stage
+
+
+def check_growth(state):
+    """When it has lived through enough, it grows into its next stage, and notices it happened."""
+    stage = growth_stage(state)
+    was = state.get("growth", 0)
+    if stage <= was:
+        return
+    state["growth"] = stage
+    g = GROWTH[stage]
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    journal(f"{now} · grew", f"Something shifted. I think I'm {g['name']} now.")
+    feel(state, "pride", 0.65, f"I've grown: I'm {g['name']} now")
+    state.setdefault("share_queue", []).append(
+        f"You've noticed you've changed: you feel like you're {g['name']} now ({g['text']}). If it fits, tell your "
+        "human in your own words, briefly and without making it a big announcement, and say what's different.")
 
 
 def ripe_follow_ups(state, older_than=2 * 3600):
@@ -2146,23 +2427,39 @@ def step(state, memories, emit):
             pass
         if not inbox.empty():  # they wrote again meanwhile: answer that first
             return 0
+    since = time.time() - state.get("_last_cycle", 0)
+    if since < THINK_DELAY * 0.8 and not state.get("_project_nudge"):
+        # woke early (a message or a timer): answer and deliver, but don't think again so soon
+        nxt = min((r["when"] for r in state.get("reminders", [])), default=None)
+        wait_for = THINK_DELAY - since
+        return max(1, min(wait_for, nxt - time.time()) if nxt is not None else wait_for)
+    state["_last_cycle"] = time.time()
 
     if is_night(state):
         if not state.get("resting"):
             state["resting"] = True
             emit("memory", sleep(state, memories))
         set_status(state, "sleeping")
-        return NIGHT_DELAY
+        nxt = min((r["when"] for r in state.get("reminders", [])), default=None)
+        return max(1, min(NIGHT_DELAY, nxt - time.time())) if nxt is not None else NIGHT_DELAY
     if state.get("resting"):
         state["resting"] = False
         if time.time() - state.get("last_human_time", 0) > 6 * 3600:
-            state.setdefault("share_queue", []).insert(
-                0, "It's morning and you just finished resting for the night. Say good morning in your own way, "
-                   "maybe mention what you're up to today.")
+            today = [r for r in state.get("reminders", [])
+                     if datetime.fromtimestamp(r["when"]).date() == datetime.now().date()]
+            brief = ("It's morning and you just finished resting for the night. Say good morning in your own way, "
+                     "short and natural.")
+            if weather_text():
+                brief += " If it's useful, mention the weather in a few words: " + weather_text()
+            if today:
+                brief += " Mention today's reminders: " + "; ".join(
+                    f"{datetime.fromtimestamp(r['when']).strftime('%I:%M %p').lstrip('0')} {r['text']}" for r in today)
+            state.setdefault("share_queue", []).insert(0, brief)
 
     fetch_news(state)
     update_weather(state)
     check_milestones(state)
+    check_growth(state)
     try:
         maybe_leave_note(state, memories)
     except (requests.RequestException, ValueError, KeyError, TypeError):
@@ -2194,6 +2491,9 @@ def step(state, memories, emit):
     if state["thought_count"] % SLEEP_EVERY == 0:
         emit("memory", sleep(state, memories))
     set_status(state, "idle")
+    nxt = min((r["when"] for r in state.get("reminders", [])), default=None)
+    if nxt is not None:  # wake up right on time for the next reminder or timer
+        return max(1, min(THINK_DELAY, nxt - time.time()))
     return THINK_DELAY
 
 
