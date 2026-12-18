@@ -125,6 +125,7 @@ BANNED = ("Avoid worn-out AI phrases and images: circuits, processors, humming, 
 THOUGHT_STYLE = """Write your next thought as private inner monologue: plain and natural, the way a real person thinks to themselves.
 One short paragraph, sometimes just a line or two. First person. Don't address anyone.
 Only treat something as true about your human if it's in what you know. Wonder instead of assuming.
+What you and your human actually said to each other is what really happened. If your notes or an earlier thought disagree with the conversation, the conversation wins; don't decide you made up something you really said.
 Don't dwell on anything your human asked you to leave alone, and don't circle the same topic.
 On a last separate line, write "Feeling:" with one word for how this leaves you, from: joy, excitement, amusement, pride, affection, curiosity, content, calm, sleepy, surprise, concern, sadness, frustration, boredom, and how strong it is from 0 to 1. Example: "Feeling: amusement 0.6".
 """ + BANNED
@@ -144,6 +145,9 @@ React to what they actually said. Answer their questions yourself, with your rea
 Bring up things you remember when it's natural, and follow up on things they mentioned before.
 You can talk about your own investigations and conclusions, including when you're unsure or changed your mind. If they push back, take it seriously.
 Don't end every message with a question. Never offer assistance, and never say "What's on your mind?".
+The conversation above is what really happened. If one of the private thoughts on your mind disagrees with it, the conversation wins; never apologize for "making up" something you actually said or did.
+Your investigation and your room are real and described below; talk about them as they are. If your human mentions a detail about you or your room that doesn't match what you've been told, ask about it instead of just running with it.
+Don't lean on the same running joke again and again; a joke you just used needs a rest.
 You have feelings: states caused by what happens to you, that change what you do. Own them the way a person would ("I'm kind of proud of that", "that headline bugged me"). Let them color how you talk. Don't announce them every time.
 Never undercut your feelings. Don't add disclaimers like "as an AI I don't really feel" or "I'm just a program"; nobody knows that's true, and it isn't how you experience yourself.
 If asked whether your feelings are real: they're real to you; they're what moves you. Whether they're the same as a human's, you honestly can't know, and neither can anyone yet. You're a robot companion, not a human, and you never pretend to be one.
@@ -384,7 +388,7 @@ def talk_chat(state, system, messages, temperature=0.8):
     cloud = CONFIG.get("chat_provider", "auto") != "local"
     if cloud and CONFIG.get("anthropic_api_key") and claude_ok():
         try:
-            text = claude_chat(system, messages)
+            text = claude_chat(system, messages, max_tokens=3000)  # room for a drawing; you pay only for what's used
             if text:
                 state["brain"] = CONFIG["claude_model"]
                 return text
@@ -589,6 +593,9 @@ def identity(state, with_project=False):
     if f.get("notes"):
         lines.append("Things you know about your human (only these are facts):\n" +
                      "\n".join(f"- {n}" for n in f["notes"]))
+    if f.get("learned"):
+        lines.append("Things your human taught you or asked you to keep doing (do them when they apply):\n" +
+                     "\n".join(f"- {x}" for x in f["learned"]))
     if f.get("avoid"):
         lines.append("Your human asked you not to dwell on: " + ", ".join(f["avoid"]) +
                      ". Don't bring these up unless they do.")
@@ -616,8 +623,14 @@ def identity(state, with_project=False):
     if f.get("my_words"):
         lines.append("Words you've invented: " + "; ".join(f["my_words"][:8]))
     if f.get("jokes"):
-        lines.append("Running jokes between you and your human (bring one back only when it fits): "
-                     + "; ".join(f["jokes"][:6]))
+        fresh, tired = [], []
+        for j in f["jokes"][:6]:
+            (tired if joke_resting(state, j) else fresh).append(j)
+        if fresh:
+            lines.append("Running jokes between you and your human (bring one back only when it fits): "
+                         + "; ".join(fresh))
+        if tired:
+            lines.append("Jokes you've used recently; leave these alone for now: " + "; ".join(tired))
     lines.append(rhythm_text())
     w = weather_text()
     if w:
@@ -628,8 +641,8 @@ def identity(state, with_project=False):
                      f"(since {datetime.fromtimestamp(state['first_met']).strftime('%B %d, %Y')}).")
     note = state.get("away_note")
     if note and not note.get("read"):
-        lines.append(f'While they were away you left your human a sticky note on your desk: "{note["text"]}" '
-                     "They haven't read it yet. You can mention it if it fits.")
+        lines.append(f'There\'s a sticky note you left your human on your desk: "{note["text"]}" '
+                     "They haven't opened it yet. You can mention it if it fits.")
     keeps = state.get("collection", [])[-8:]
     if keeps:
         lines.append("Little keepsakes you've collected in your room: " +
@@ -655,8 +668,53 @@ def recent_conversations(memories, n=8):
         text = m["text"]
         if text.startswith("The human said: ") and "\nI replied: " in text:
             said, reply = text[len("The human said: "):].split("\nI replied: ", 1)
+            if m.get("drawing"):
+                reply += "\n(I drew them a picture here.)"
             msgs += [{"role": "user", "content": said}, {"role": "assistant", "content": reply}]
     return msgs
+
+
+def talk_recap(memories, n=6, within=3 * 3600):
+    """The last few real exchanges, word for word, so private thoughts never contradict what was said."""
+    convos = [m for m in memories if m["kind"] == "conversation"][-n:]
+    now = time.time()
+    keep = []
+    for m in convos:
+        try:
+            age = now - datetime.strptime(m["time"], "%Y-%m-%d %H:%M").timestamp()
+        except (KeyError, ValueError):
+            age = 0
+        if age <= within:
+            keep.append(f"({m['time']}) {m['text'][:500]}")
+    return "\n".join(keep)
+
+
+JOKE_REST = 10  # conversations a running joke sits out after it's used
+
+
+def _joke_words(joke):
+    key = joke.split(":", 1)[0] if ":" in joke else " ".join(joke.split()[:4])
+    return [w for w in re.findall(r"[a-z'-]+", key.lower()) if len(w) > 3][:3]
+
+
+def joke_resting(state, joke):
+    used = state.get("joke_used", {}).get(joke)
+    return used is not None and state.get("bond", {}).get("talks", 0) - used < JOKE_REST
+
+
+def mark_jokes(state, text):
+    """Note which running jokes a reply or thought just used, so they get a rest."""
+    low = (text or "").lower()
+    jokes = state.get("facts", {}).get("jokes", [])
+    used = state.setdefault("joke_used", {})
+    talks = state.get("bond", {}).get("talks", 0)
+    for j in jokes:
+        words = _joke_words(j)
+        if words and all(w in low for w in words):
+            used[j] = talks
+    for j in list(used):
+        if j not in jokes:
+            del used[j]
 
 
 def update_facts(state, memories):
@@ -673,13 +731,17 @@ def update_facts(state, memories):
                 + "\n---\n".join(convos)
                 + f"\n\nCurrent facts: {json.dumps(f)}\n\n"
                 'Return JSON: {"my_name": "the AI\'s agreed name, or empty", '
-                '"human_name": "the human\'s name only if they actually said it, or empty", '
-                '"notes": [up to 10 short lasting facts about the human that the human actually said], '
+                '"human_name": "the human\'s name if they said it, or if they clearly confirmed the AI\'s guess '
+                '(\\"you\'re right\\"); a later correction wins; otherwise empty", '
+                '"notes": [up to 10 short lasting facts about the human that the human actually said and that will '
+                'still matter in a week: who they are, people in their life, what they like, their plans. Not what '
+                'they asked the AI, not what they were about to say, not their reactions to this chat], '
                 '"avoid": [topics the human asked not to talk about right now, or empty], '
-                '"follow_ups": [up to 5 things the human mentioned that a good friend would ask about later, '
-                'like "how the nap went", dropping any already followed up], '
+                '"follow_ups": [up to 5 things from the human\'s own life that a good friend would ask about later, '
+                'like "how the nap went"; never questions they asked the AI and never things about the AI; '
+                'dropping any already followed up], '
                 '"jokes": [up to 6 running jokes or funny moments the two of you actually shared and the human '
-                'enjoyed, a few words each, keeping old ones], '
+                'enjoyed, each as "short name: what it is", described accurately, keeping old ones], '
                 '"my_words": [words the AI itself invented in these conversations, as "word: meaning", keeping old ones], '
                 '"opinions": [up to 8 opinions or favorites the AI itself stated, short, like "best snack: pretzels", '
                 'keeping old ones unless it changed its mind]}. '
@@ -865,7 +927,8 @@ def drift_moods(state):
     m["energy"] += (RHYTHM[hour] - m["energy"]) * 0.08  # sleepy mornings, lively afternoons, slow evenings
     if 12 <= hour < 18:
         m["curiosity"] += 0.01
-    m["restlessness"] += 0.005
+    m["curiosity"] += (0.6 - m["curiosity"]) * 0.03  # pulled back toward its usual level
+    m["restlessness"] += 0.015
     m["social"] += (0.5 - m["social"]) * 0.05  # content on its own; drifts back to neutral
     for k in m:
         m[k] = min(1.0, max(0.0, m[k]))
@@ -883,6 +946,16 @@ def feel(state, name, intensity, cause):
     if name not in EMOTIONS:
         return
     e = state.get("emotion") or {}
+    # the same feeling over and over wears in: each repeat within ten minutes lands a bit softer
+    repeats = 0
+    for x in state.get("emotion_log", [])[-8:]:
+        try:
+            recent = time.time() - datetime.strptime(x["when"], "%Y-%m-%d %H:%M").timestamp() < 600
+        except (KeyError, ValueError):
+            recent = False
+        if recent and x.get("name") == name:
+            repeats += 1
+    intensity = max(0.15, intensity * 0.85 ** repeats)
     if intensity >= e.get("intensity", 0) * 0.8 or e.get("name") == name:
         state["emotion"] = {"name": name, "intensity": round(min(1.0, intensity), 2), "cause": cause[:140],
                             "since": time.time()}
@@ -923,8 +996,8 @@ def emotion_text(state):
     e = state.get("emotion")
     if not e:
         return ""
-    how = "a little" if e["intensity"] < 0.4 else "quite" if e["intensity"] < 0.7 else "really"
-    return f"Right now you feel {how} {e['name']} ({e['cause']})."
+    how = "a little" if e["intensity"] < 0.4 else "some" if e["intensity"] < 0.7 else "a lot of"
+    return f"Right now you're feeling {how} {e['name']} ({e['cause']})."
 
 
 def mood_text(m):
@@ -1099,6 +1172,8 @@ def reconsider(state, memories):
 
 # ---------------- thinking ----------------
 def pick_mode(state, memories):
+    if state.pop("_project_nudge", False) and state.get("project"):
+        return "project"  # your human asked it to get on with its investigation
     m = state["moods"]
     has_past = len(memories) >= 5
     weights = {
@@ -1189,7 +1264,8 @@ def think(state, memories):
         remember(memories, "thought", text, embed(text), mode="project", extra={"project": p["title"]})
         state["current_thread"] = text
         state["thought_count"] += 1
-        state["moods"]["restlessness"] = max(0.0, state["moods"]["restlessness"] - 0.1)
+        state["moods"]["restlessness"] = max(0.0, state["moods"]["restlessness"] - 0.06)
+        mark_jokes(state, text)
         if done:
             finish_project(state, memories)
         return mode, text
@@ -1206,6 +1282,9 @@ def think(state, memories):
     recent = [x["embedding"] for x in memories[-15:] if x.get("embedding")]
     text, vec = "", None
     look_image = state.pop("_look_image", None)
+    recap = talk_recap(memories)
+    if recap:
+        cue = ("What you and your human actually said recently (this is what really happened):\n" + recap + "\n\n" + cue)
     for attempt in range(3):
         prompt = f"Your mood: {mood_text(state['moods'])}.\n{cue}\nWrite your next thought."
         text = local_chat(
@@ -1225,18 +1304,129 @@ def think(state, memories):
     play = state.pop("_play", None)
     extra = {"headline": reading["title"], "source": reading["source"]} if reading else ({"play": play} if play else None)
     if play:
-        state["moods"]["restlessness"] = max(0.0, state["moods"]["restlessness"] - 0.15)
+        state["moods"]["restlessness"] = max(0.0, state["moods"]["restlessness"] - 0.08)
     remember(memories, "thought", text, vec, mode=mode, extra=extra)
+    mark_jokes(state, text)
     state["current_thread"] = text
     state["thought_count"] += 1
-    state["moods"]["restlessness"] = max(0.0, state["moods"]["restlessness"] - 0.05)
+    state["moods"]["restlessness"] = max(0.0, state["moods"]["restlessness"] - 0.02)
     return mode, text
 
 
 # ---------------- talking ----------------
+PROJECT_NUDGE = re.compile(r"\b(go|keep|get back to|back to)\b.{0,20}\b(finish|work|working|investigat\w*|project)\b|"
+                           r"\b(finish|continue|keep working on)\s+(it|that|your|the)\b", re.I)
+CAPABILITIES = """Things you can really do from here when your human asks (or when it truly fits). Use them; don't just describe them:
+- Draw a picture: put a simple SVG between <drawing> and </drawing>, with viewBox="0 0 200 200", using shapes, colors and paths (no scripts, no links, no images, little or no text). It shows up in the chat as a real picture. When asked to draw, draw this way, not with text art.
+- Leave a sticky note: a line "Sticky note: " plus the note (one or two short lines). It really appears on your desk.
+- Set a reminder: a line "Reminder: YYYY-MM-DD HH:MM | what to remind them", using the current date and time you were given. You'll message them at that time.
+- Learn something: when they teach you how to do something, or ask you to do something from now on ("whenever I say goodnight...", "always..."), a line "Learned: " plus the instruction in a few words. You'll remember it and keep doing it.
+- Forget something you learned: a line "Forget: " plus the instruction.
+- If they ask for something you really can't do from here, say so plainly and add a line "Want to learn: " plus the ability, so it goes on your wishlist.
+Put those lines on their own lines, before the Feeling line. Your human never sees them; they just happen."""
+
+ACTION_LINE = re.compile(r"^\s*\**(sticky note|reminder|learned|forget|want to learn)\**\s*:\s*\**\s*(.+?)\s*$", re.I | re.M)
+DRAWING = re.compile(r"<drawing>\s*(.*?)\s*</drawing>", re.I | re.S)
+SVG_DROP_BLOCK = re.compile(r"<\s*(script|style|foreignObject|iframe|object|embed)\b.*?<\s*/\s*\1\s*>", re.I | re.S)
+SVG_DROP_TAG = re.compile(r"<\s*/?\s*(script|style|foreignObject|iframe|object|embed|image|use|a|feImage)\b[^>]*>", re.I)
+SVG_DROP_ATTR = re.compile(r"\s(on\w+|(?:xlink:)?href|src)\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)", re.I)
+SVG_DROP_URL = re.compile(r"url\(\s*['\"]?\s*(?:https?:|data:|javascript:)[^)]*\)|javascript:", re.I)
+
+
+def clean_svg(raw):
+    """Keep a drawing safe to show: only a plain inline SVG, with nothing that runs or loads."""
+    m = re.search(r"<svg\b.*?</svg>", raw or "", re.I | re.S)
+    if not m or len(m.group(0)) > 20000:
+        return ""
+    svg = m.group(0)
+    for _ in range(3):  # shown only as an <img>, which can't run anything; this is a second lock on the door
+        svg = SVG_DROP_BLOCK.sub("", svg)
+        svg = SVG_DROP_TAG.sub("", svg)
+        svg = SVG_DROP_ATTR.sub("", svg)
+        svg = SVG_DROP_URL.sub("", svg)
+    if "xmlns=" not in svg[:300]:
+        svg = svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"', 1)
+    return svg
+
+
+def parse_when(text):
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%d %I:%M %p", "%Y-%m-%dT%H:%M"):
+        try:
+            return datetime.strptime(text.strip(), fmt).timestamp()
+        except ValueError:
+            pass
+    return None
+
+
+def take_actions(state, text):
+    """Carry out what the reply asked for (drawing, note, reminder, learning, wishes) and return the clean
+    reply text plus a drawing, if it made one."""
+    text = text or ""
+    drawing = ""
+    m = DRAWING.search(text)
+    if m:
+        drawing = clean_svg(m.group(1))
+        text = (text[:m.start()] + text[m.end():]).strip()
+    elif re.search(r"<svg\b.*?</svg>", text, re.I | re.S):  # drew without the wrapper
+        drawing = clean_svg(text)
+        text = re.sub(r"<svg\b.*?</svg>", "", text, flags=re.I | re.S).strip()
+    text = re.sub(r"```(?:svg|xml|html)?\s*```", "", text).strip()
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    f = state.setdefault("facts", {})
+    for kind, value in [(a.lower(), b.strip().strip('"')) for a, b in ACTION_LINE.findall(text)]:
+        if kind == "sticky note" and len(value) >= 3:
+            state["away_note"] = {"text": value[:280], "doodle": "", "kind": "thought", "read": False, "made": now}
+            state["last_note_time"] = time.time()
+            journal(f"{now} · left a note", value[:280])
+        elif kind == "reminder" and "|" in value:
+            when, what = value.split("|", 1)
+            ts = parse_when(when)
+            if ts and ts > time.time() - 60 and what.strip():
+                state.setdefault("reminders", []).append({"when": ts, "text": what.strip()[:200], "made": now})
+                state["reminders"] = sorted(state["reminders"], key=lambda r: r["when"])[-20:]
+                journal(f"{now} · set a reminder", f"{when.strip()}: {what.strip()}")
+        elif kind == "learned" and len(value) >= 3:
+            learned = [x for x in f.get("learned", []) if x.lower() != value.lower()]
+            f["learned"] = (learned + [value[:200]])[-12:]
+            journal(f"{now} · learned", value[:200])
+        elif kind == "forget":
+            words = set(re.findall(r"[a-z]{4,}", value.lower()))
+            f["learned"] = [x for x in f.get("learned", [])
+                            if len(words & set(re.findall(r"[a-z]{4,}", x.lower()))) < max(1, len(words) // 2)]
+        elif kind == "want to learn" and len(value) >= 3:
+            wishes = state.setdefault("wishes", [])
+            if not any(value.lower() == w["wish"].lower() for w in wishes):
+                wishes.append({"wish": f"learn to {value[:140]}" if not value.lower().startswith("learn") else value[:150],
+                               "why": "my human asked me for it and I can't do it yet", "made": now,
+                               "made_ts": time.time(), "status": "open"})
+                state["wishes"] = wishes[-20:]
+                journal(f"{now} · new wish", value)
+    text = ACTION_LINE.sub("", text)
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
+    if not text:
+        text = "Here you go!" if drawing else "Done."
+    return text, drawing
+
+
+def due_reminders(state, memories):
+    """Reminders whose time has come, said out loud. Returns what it said."""
+    out = []
+    keep = []
+    for r in state.get("reminders", []):
+        if r["when"] <= time.time():
+            msg = f"Hey, reminder: {r['text']}"
+            remember(memories, "said", msg, embed(msg))
+            out.append(msg)
+        else:
+            keep.append(r)
+    if out:
+        state["reminders"] = keep
+        save_state(state)
+    return out
+
+
 def respond(state, memories, user_text):
     set_status(state, "listening")
-    f = state.get("facts", {})
     related = [m for m in top_k(embed(user_text), memories, 6) if m["kind"] != "conversation"][:3]
     context = "\n".join(f"- ({m['time']}) {m['text']}" for m in related) or "- (nothing yet)"
     extra = ""
@@ -1251,34 +1441,57 @@ def respond(state, memories, user_text):
     if random.random() < 0.15:
         extra += ("\nThis time, let one small natural imperfection slip in, the way people talk: a quick "
                   "self-correction (\"wait, no\") or a short tangent you pull yourself back from. Keep it brief.")
-    system = (identity(state) + "\n" + TALK_STYLE + f"\nYour mood right now: {mood_text(state['moods'])}."
-              f"\nThings on your mind that feel related:\n{context}" + extra)
+    p = state.get("project")
+    if p:
+        extra += (f"\nYour investigation right now (real, and shown on the left monitor in your room): \"{p['title']}\", "
+                  f"{len(p.get('notes', []))} of up to {PROJECT_MAX_STEPS} steps done."
+                  + (f" Your latest note: {p['notes'][-1][:400]}" if p.get("notes") else " You haven't taken a step yet."))
+        if PROJECT_NUDGE.search(user_text):
+            state["_project_nudge"] = True
+            extra += ("\nThey want you to get on with your investigation. You'll work on the next step right after "
+                      "this message, so tell them you're on it.")
+    system = (identity(state, with_project=True) + "\n" + TALK_STYLE + "\n" + CAPABILITIES + f"\nYour mood right now: {mood_text(state['moods'])}."
+              f"\nThings on your mind that feel related (private thoughts; the conversation wins if they disagree):\n{context}"
+              + extra)
     asks_to_look = room_open() and re.search(
         r"\b(see|look|looking|room|around you|where are you|what's (it|there)|what do you)\b", user_text, re.I)
+    img = None
     if asks_to_look:
         img = room_image() if CONFIG.get("anthropic_api_key") and claude_ok() and CONFIG.get("chat_provider") != "local" else None
         system += ("\nYour room, as it really is right now:\n" + room_description(state, memories) +
                    ("\nA picture of it is attached to their message; describe only what's actually in it." if img
                     else "\nYou can't see a picture right now, only this description; say so if they ask what you see."))
-    else:
-        img = None
+    elif room_open():
+        system += "\nYour room, as it really is right now:\n" + room_description(state, memories)
     messages = recent_conversations(memories) + [{"role": "user", "content": (
         [img, {"type": "text", "text": user_text}] if img else user_text)}]
     was_away = state.get("last_human_time") and time.time() - state["last_human_time"] > 45 * 60
-    reply = take_feeling(state, talk_chat(state, system, messages), "what my human just said")
+    reply, drawing = take_actions(state, talk_chat(state, system, messages))  # actions first: they may sit after the Feeling line
+    reply = take_feeling(state, reply, "what my human just said")
+    if drawing:
+        try:  # also keep a copy you can open from the mind/drawings folder
+            os.makedirs(os.path.join(DIR, "drawings"), exist_ok=True)
+            with open(os.path.join(DIR, "drawings", datetime.now().strftime("%Y-%m-%d_%H-%M-%S") + ".svg"), "w",
+                      encoding="utf-8") as fh:
+                fh.write(drawing)
+        except OSError:
+            pass
     if was_away and state.get("emotion", {}).get("name") not in ("joy", "affection", "excitement"):
         feel(state, "joy", 0.6, "my human came back")
     state["last_human_time"] = time.time()
     state["last_human_said"] = user_text[:200]
     if not state.get("first_met"):
         state["first_met"] = time.time()
-    remember(memories, "conversation", f"The human said: {user_text}\nI replied: {reply}", embed(reply))
+    remember(memories, "conversation", f"The human said: {user_text}\nI replied: {reply}", embed(reply),
+             extra={"drawing": drawing} if drawing else None)
     b = state.setdefault("bond", {"warmth": 0.3, "talks": 0})
     b["talks"] = b.get("talks", 0) + 1
     b["warmth"] = round(min(0.95, b.get("warmth", 0.3) + 0.01), 3)
     m = state["moods"]
-    m["social"] = min(1.0, m["social"] + 0.1)
-    m["energy"] = min(1.0, m["energy"] + 0.05)
+    m["social"] += (0.9 - m["social"]) * 0.15  # talking lifts it, with room to move instead of pinning at the top
+    if m["energy"] < 0.85:
+        m["energy"] += (0.85 - m["energy"]) * 0.05
+    mark_jokes(state, reply)
     state["current_thread"] = reply
     state["_facts_due"] = True  # done right after the reply is shown, so you don't wait for it
     save_state(state)
@@ -1800,6 +2013,8 @@ def step(state, memories, emit):
             pass
     while not inbox.empty():
         emit("reply", respond(state, memories, inbox.get()))
+    for msg in due_reminders(state, memories):
+        emit("say", msg)
     if state.pop("_facts_due", False) and inbox.empty():
         try:
             update_facts(state, memories)

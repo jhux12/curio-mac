@@ -52,6 +52,8 @@ def memory_event(m, history=False):
         extra["headline"] = m["headline"]
     if m.get("play"):
         extra["play"] = m["play"]
+    if m.get("drawing"):
+        extra["drawing"] = m["drawing"]
     event(m["kind"], m["text"], **extra)
 
 
