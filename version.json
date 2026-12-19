@@ -1,11 +1,11 @@
 {
- "version": "1.8.0",
- "notes": "The Kara update. Talks more naturally: matches how you talk (short gets short, casual gets casual), picks up when you're tired, down or hyped, asks fewer questions and stops reusing pet phrases. Remembers each person and pet in your life separately, and checks in on them. Grows up over time through four stages, earned by what it lives through. Household help: lists, timers that go off on time, a morning brief. Kid-safe mode when a child is talking (automatic for known kids, or say kid mode on/off).",
+ "version": "2.0.0",
+ "notes": "Curio 2.0: a life of its own. Every day it plans what it wants to do with its own time, then actually does it: reads up on things on the web and keeps a notebook, draws, writes, works on its investigation, and looks back on moments you shared. Hobbies grow from what it enjoys (favorites, streaks, things it drops). It saves things it thinks you'd like and tells you when you're back at the computer, with manners: quiet hours, a daily limit, and it backs off if you don't answer. New Day tab in the room shows its plan, hobbies and notebook.",
  "files": {
-  "mind.py": "358e1b02e798969fcafd415bdded15e845460a100e067da0c68933ea5be0428b",
-  "room_server.py": "be5ddf70f8a9d3d9b939fa0152acedffa24b315967133c33d1912b2117eb6841",
+  "mind.py": "70fd5686dd2ca30da4b865922c0af388a7c018e30429d24683712b1cd3fa9101",
+  "room_server.py": "a800aa589ead7c1a321808beb74080083df50d9f4096c433fa1222b58bae1db1",
   "companion.pyw": "269994437547706d0686ac23876a14faeaac36e71593dabd6cf113b3d9de022b",
-  "room/room.html": "c96f917f73f0818d96cd5b36a937864a9e50f0c58630642b3b568b2150c6c7e4",
+  "room/room.html": "7fd897b8214006fe4cb9ecbc66a6420d9e5a4785a945d63e675353bab53c2053",
   "setup.command": "d554f87f7074885e9601e49ccb936f3e80e9f8bd6967abd19bf934e337ec1fdf",
   "Start Curio Room.command": "6143c95b64de45e4ea3d75f6b0545ce491eeaf241ad7ac295d6a14d069f17cd5",
   "Start Companion.command": "9953c48d050203a29f38bd24092d305ffd047854629439ceb697df2da9bc1ee1",

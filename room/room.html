@@ -46,7 +46,7 @@
 <g id="gaze"><g id="normalFace"><g class="blink" fill="url(#eye)"><rect x="-40" y="-146" width="19" height="29" rx="10"/><rect x="21" y="-146" width="19" height="29" rx="10"/></g><path d="M-9-116q9 9 18 0" stroke="#b99bff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="happyFace" fill="none" stroke="url(#eye)" stroke-width="7" stroke-linecap="round"><path d="M-43-128q12-24 24 0m38 0q12-24 24 0"/><path id="mouthHappy" d="M-10-117q10 15 20 0" stroke="#c8a2ff" stroke-width="3"/></g><g id="thinkFace"><g class="blink" fill="url(#eye)"><rect x="-39" y="-145" width="19" height="28" rx="9"/><rect x="21" y="-148" width="19" height="22" rx="9"/></g><path d="M-8-114h16" stroke="#b99bff" stroke-width="3" stroke-linecap="round"/></g><g id="sleepFace" fill="none" stroke="#90c9f2" stroke-width="4" stroke-linecap="round"><path d="M-42-132q11 12 22 0m40 0q11 12 22 0"/><ellipse cy="-113" rx="5" ry="4"/></g><g fill="#be8af6" opacity=".65"><circle cx="-49" cy="-115" r="3"/><circle cx="49" cy="-115" r="3"/></g>
 <g id="sadFace"><g fill="url(#eye)"><rect x="-38" y="-138" width="17" height="19" rx="8"/><rect x="21" y="-138" width="17" height="19" rx="8"/></g><path d="M-44-146L-24-152M44-146L24-152" stroke="#b99bff" stroke-width="3" stroke-linecap="round"/><path d="M-9-108q9-8 18 0" stroke="#b99bff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="surpriseFace"><g fill="url(#eye)"><circle cx="-30" cy="-133" r="12"/><circle cx="30" cy="-133" r="12"/></g><ellipse cy="-110" rx="5" ry="6" fill="none" stroke="#b99bff" stroke-width="3"/></g><g id="frustratedFace"><g fill="url(#eye)"><rect x="-39" y="-138" width="19" height="16" rx="7"/><rect x="21" y="-138" width="19" height="16" rx="7"/></g><path d="M-44-152L-22-145M44-152L22-145" stroke="#b99bff" stroke-width="3" stroke-linecap="round"/><path d="M-9-112q4.5-4 9 0t9 0" stroke="#b99bff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="loveFace"><text x="-30" y="-121" font-size="30" text-anchor="middle" fill="url(#eye)">♥</text><text x="30" y="-121" font-size="30" text-anchor="middle" fill="url(#eye)">♥</text><path d="M-10-115q10 13 20 0" stroke="#c8a2ff" stroke-width="3" fill="none" stroke-linecap="round"/></g><ellipse id="yawnMouth" cy="-111" rx="7" ry="9" fill="#1a1230" stroke="#c8a2ff" stroke-width="3"/></g><g id="emoFx" display="none"><text id="emoGlyph" x="-92" y="-178" font-size="28" font-weight="700" fill="#ff8ae2" filter="url(#glow)"></text></g><g id="book" transform="translate(0 -60)"><path d="M0 0q-22-15-43-10v34q22-3 43 10 21-13 43-10V-10Q22-15 0 0Z" fill="#bd9be8" stroke="#55406e" stroke-width="2"/><path d="M0 1v31M-35 0l24 7m-24 1l24 7m22-8 24-7M11 15l24-7" fill="none" stroke="#705c91" stroke-width="2"/></g><g id="gamepad" transform="translate(0 -53)"><path d="M-30-9q30-10 60 0l9 19q3 13-10 10L14 9H-14L-29 20q-13 3-10-10Z" fill="#33254b" stroke="#a28be1" stroke-width="2"/><path d="M-26 0h14m-7-7v14" stroke="#d6bcff" stroke-width="3"/><circle cx="20" cy="-2" r="4" fill="#6de6ed"/><circle cx="28" cy="5" r="4" fill="#ce8cff"/></g><g id="zzz" class="float" fill="#c7bbff" font-weight="700"><text x="70" y="-174" font-size="18">z</text><text x="88" y="-192" font-size="25">Z</text></g><g id="thoughtFx" class="float"><circle cx="79" cy="-180" r="4" fill="#a58ae4"/><circle cx="90" cy="-193" r="7" fill="#a58ae4"/><rect x="98" y="-228" width="42" height="33" rx="13" fill="#32254f" stroke="#ad91ff"/><text x="119" y="-205" fill="#e3d3ff" font-size="20" text-anchor="middle">?</text></g></g></g><rect class="nightveil" width="1000" height="650" fill="#05040f"/></svg><div class="notecard" id="notecard" hidden><div class="paper"><svg id="noteDoodle" viewBox="-50 -50 100 100" aria-hidden="true"></svg><p id="noteText"></p><small id="noteWhen"></small><button type="button" id="noteClose">Close</button></div></div><div class="roomlabel"><b id="activity">Wandering</b><span id="activityDetail">Choosing a place to explore</span></div><div class="tip" id="roomtip">Click the floor or a station to guide Curio.</div></div>
 <div class="actions" id="actions"><button data-act="wandering"><span>↝</span>Wander</button><button data-act="thinking"><span>✧</span>Think</button><button data-act="reading"><span>▤</span>Read</button><button data-act="researching"><span>⌘</span>Research</button><button data-act="playing"><span>◇</span>Play</button><button data-act="sleeping"><span>☾</span>Sleep</button></div><div class="roomfoot"><label><input type="checkbox" id="auto" checked> Autonomous activity</label><button id="pause" type="button">Pause animation</button></div></section>
-<aside class="panel right"><div class="profile"><div class="profiletop"><div><div class="eyebrow" id="growthname" title="How far it has grown">Digital companion</div><h1><span id="myname">Curio</span> <span style="color:#b58cff;font-size:18px">∞</span></h1></div><div class="status" id="status">● Awake</div></div><div class="feelrow" id="feelrow"></div><div class="meters" id="meters"></div><div class="goal" id="goal"><div class="gt">◎ Current investigation</div><div class="gname" id="gname"></div><div class="gbar"><div class="gtrack"><div class="gfill" id="gfill"></div></div><div class="gpct" id="gpct"></div></div><div class="gsofar" id="gsofar"></div></div></div><nav class="tabs" aria-label="Companion details"><button data-tab="chat" class="active">Chat</button><button data-tab="thoughts">Thoughts</button><button data-tab="memory">Memory</button><button data-tab="interests">Mind</button></nav><div class="view active" id="chat" role="log" aria-live="polite"></div><div class="view" id="thoughts" role="log" aria-live="polite"></div><div class="view" id="memory"></div><div class="view" id="interests"></div><div class="composer"><form id="form"><input id="message" placeholder="Message Curio…" maxlength="2000" aria-label="Message Curio" autocomplete="off"><button type="button" class="mic" id="micbtn" title="Talk (click, speak, it sends when you pause)" hidden>🎤</button><button class="send" id="send">Send</button></form><label class="handsfree" id="hfrow" hidden><input type="checkbox" id="handsfree"> Hands-free: keep listening after each reply</label><div class="note" id="note">Demo replies are scripted. No AI model or original project files are used.</div></div></aside></div><footer class="bottom"><span id="footer">Independent prototype • no changes to your original companion</span><button id="end" hidden>Stop live preview</button><button id="reset">Reset demo</button></footer></main>
+<aside class="panel right"><div class="profile"><div class="profiletop"><div><div class="eyebrow" id="growthname" title="How far it has grown">Digital companion</div><h1><span id="myname">Curio</span> <span style="color:#b58cff;font-size:18px">∞</span></h1></div><div class="status" id="status">● Awake</div></div><div class="feelrow" id="feelrow"></div><div class="meters" id="meters"></div><div class="goal" id="goal"><div class="gt">◎ Current investigation</div><div class="gname" id="gname"></div><div class="gbar"><div class="gtrack"><div class="gfill" id="gfill"></div></div><div class="gpct" id="gpct"></div></div><div class="gsofar" id="gsofar"></div></div></div><nav class="tabs" aria-label="Companion details"><button data-tab="chat" class="active">Chat</button><button data-tab="day">Day</button><button data-tab="thoughts">Thoughts</button><button data-tab="memory">Memory</button><button data-tab="interests">Mind</button></nav><div class="view active" id="chat" role="log" aria-live="polite"></div><div class="view" id="day"></div><div class="view" id="thoughts" role="log" aria-live="polite"></div><div class="view" id="memory"></div><div class="view" id="interests"></div><div class="composer"><form id="form"><input id="message" placeholder="Message Curio…" maxlength="2000" aria-label="Message Curio" autocomplete="off"><button type="button" class="mic" id="micbtn" title="Talk (click, speak, it sends when you pause)" hidden>🎤</button><button class="send" id="send">Send</button></form><label class="handsfree" id="hfrow" hidden><input type="checkbox" id="handsfree"> Hands-free: keep listening after each reply</label><div class="note" id="note">Demo replies are scripted. No AI model or original project files are used.</div></div></aside></div><footer class="bottom"><span id="footer">Independent prototype • no changes to your original companion</span><button id="end" hidden>Stop live preview</button><button id="reset">Reset demo</button></footer></main>
 <script>
 'use strict';
 const LIVE_TOKEN = null; // SERVER_TOKEN_MARKER
@@ -65,7 +65,7 @@ function renderMeters(){const el=$('meters');if(!el.children.length){for(let [k,
 function setAct(a,point){pendingAct=a;let p=point||stations[a]||[300+Math.random()*400,450+Math.random()*120];target={x:p[0],y:p[1]};nextChoice=performance.now()+8000+Math.random()*5500;document.querySelectorAll('#actions button').forEach(b=>b.classList.toggle('active',b.dataset.act===a));}
 function displayAct(a,moving){let cls=(moving?'walking':a)+(speaking?' voiced':'')+liveClass(a,moving);robot.setAttribute('class',cls);let d=detailFor(a);$('activity').textContent=moving?'Walking':d[0];$('activityDetail').textContent=moving?'Heading to '+(a==='wandering'?'a new spot':d[0].toLowerCase()):d[1];}
 function choose(){if(!live&&moods.energy<.26){setAct('sleeping');return;}if(live){setAct('idle',[300+Math.random()*420,455+Math.random()*100]);return;}let choices=['wandering','reading','researching','thinking','playing'];if(moods.restlessness>.65)choices.push('wandering','playing');if(!live&&moods.curiosity>.65)choices.push('reading','researching');setAct(choices[Math.floor(Math.random()*choices.length)]);}
-function frame(now){try{frameBody(now)}catch(e){reportError(e)}requestAnimationFrame(frame);lastFrame=performance.now()}let lastFrame=0;function frameBody(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused){let dx=target.x-pos.x,dy=target.y-pos.y,dist=Math.hypot(dx,dy),moving=dist>2;if(moving){let step=Math.min(dist,dt*115*walkPace());pos.x+=dx/dist*step;pos.y+=dy/dist*step;}else{act=pendingAct;}let scale=.72+(pos.y-380)*.0022;robot.setAttribute('transform',`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) scale(${scale.toFixed(3)})`);displayAct(pendingAct,moving);if($('auto').checked&&now>nextChoice&&(!live||!['thinking','working','listening','sleeping','reading','playing','wandering','looking'].includes(lastBackendStatus)))choose();}}
+function frame(now){try{frameBody(now)}catch(e){reportError(e)}requestAnimationFrame(frame);lastFrame=performance.now()}let lastFrame=0;function frameBody(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused){let dx=target.x-pos.x,dy=target.y-pos.y,dist=Math.hypot(dx,dy),moving=dist>2;if(moving){let step=Math.min(dist,dt*115*walkPace());pos.x+=dx/dist*step;pos.y+=dy/dist*step;}else{act=pendingAct;}let scale=.72+(pos.y-380)*.0022;robot.setAttribute('transform',`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) scale(${scale.toFixed(3)})`);displayAct(pendingAct,moving);if($('auto').checked&&now>nextChoice&&(!live||!['thinking','working','listening','sleeping','reading','playing','wandering','looking','learning','drawing','writing'].includes(lastBackendStatus)))choose();}}
 function manual(a){$('auto').checked=false;setAct(a);}
 document.querySelectorAll('[data-act]').forEach(b=>{b.addEventListener('click',e=>{e.stopPropagation();manual(b.dataset.act);});if(b.tagName.toLowerCase()==='g')b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();manual(b.dataset.act);}});});
 scene.addEventListener('click',e=>{let p=scene.createSVGPoint();p.x=e.clientX;p.y=e.clientY;let q=p.matrixTransform(scene.getScreenCTM().inverse());if(q.y<370)return;$('auto').checked=false;setAct('wandering',[Math.max(85,Math.min(930,q.x)),Math.max(390,Math.min(590,q.y))]);});
@@ -85,8 +85,8 @@ renderMeters();renderMemory();renderInterests();setAct('wandering',[530,525]);re
 let speaking = false, audioCtx = null, analyser = null, ampData = null, lastRoomSave = 0, savedRoom = '', restored = false,
     snap = {}, latestRead = '', latestPlay = '', lastEmo = '', voiceOn = false, audioBlocked = false;
 const statusWords = {thinking: 'Thinking', working: 'Working on its investigation', reading: 'Reading the news',
-  listening: 'Listening to you', sleeping: 'Resting', playing: 'Playing', wandering: 'Letting its mind wander', looking: 'Looking around its room', idle: 'Awake', offline: "Can't reach Ollama", off: 'Off'};
-const STATUS_ACT = {playing: 'playing', wandering: 'wandering', thinking: 'thinking', working: 'researching', reading: 'reading', sleeping: 'sleeping', listening: 'talking'};
+  listening: 'Listening to you', sleeping: 'Resting', playing: 'Playing', wandering: 'Letting its mind wander', looking: 'Looking around its room', learning: 'Reading up on something', drawing: 'Drawing', writing: 'Writing', idle: 'Awake', offline: "Can't reach Ollama", off: 'Off'};
+const STATUS_ACT = {learning: 'reading', drawing: 'researching', writing: 'researching', playing: 'playing', wandering: 'wandering', thinking: 'thinking', working: 'researching', reading: 'reading', sleeping: 'sleeping', listening: 'talking'};
 const NS = 'http://www.w3.org/2000/svg';
 const SRC_COL = {'Ars Technica': '#e07a5f', 'The Verge': '#b38aff', 'TechCrunch AI': '#5fd38d', 'MIT Tech Review': '#63e6ed',
   'MIT Technology Review': '#63e6ed', 'Hacker News': '#f2a65a'};
@@ -192,11 +192,44 @@ function renderMind() {
   if (!box.children.length) card(box, 'Nothing yet', 'Its interests and conclusions show up here.');
 }
 
+function renderDay() {
+  const box = $('day'), k = JSON.stringify([snap.day, snap.doing, snap.hobbies, snap.notebook, snap.saved, snap.past_days]);
+  if (box.dataset.key === k) return;
+  box.dataset.key = k; box.replaceChildren();
+  const icon = {learn: '📖', draw: '🎨', write: '✎', puzzle: '◇', investigate: '◎', remember: '♡'};
+  const plan = (snap.day && snap.day.plan) || [];
+  if (snap.doing) card(box, 'Doing right now', snap.doing);
+  if (plan.length) {
+    for (const it of plan) {
+      const mark = it.status === 'done' ? '✓ ' : it.status === 'doing' ? '… ' : it.status === 'skipped' ? '· skipped: ' : '○ ';
+      card(box, mark + (icon[it.kind] || '') + ' ' + it.what, it.status === 'done' ? (it.outcome || 'done') : (it.why || 'planned'));
+    }
+  } else card(box, 'No plan yet', 'Curio plans its own day when it wakes up.');
+  if (snap.saved) card(box, '★ Saved for you', snap.saved + ' thing' + (snap.saved === 1 ? '' : 's') + ' it wants to tell you about when the moment is right.');
+  const hs = (snap.hobbies || []).filter(h => h.status === 'active').sort((a, b) => (b.favorite - a.favorite) || (b.sessions - a.sessions));
+  for (const h of hs.slice(0, 6)) {
+    const bits = [h.favorite ? '★ favorite' : '', (h.sessions || 0) + ' session' + (h.sessions === 1 ? '' : 's'),
+      h.streak >= 2 ? h.streak + '-day streak' : '', h.enjoy >= .75 ? 'loves it' : h.enjoy < .45 ? 'not sure about it' : 'enjoys it'];
+    card(box, 'Hobby: ' + h.name, bits.filter(Boolean).join(' · '));
+  }
+  for (const e of (snap.notebook || []).slice().reverse().slice(0, 5)) {
+    const el = card(box, '📓 ' + e.topic + (e.when ? ' · ' + e.when : ''), (e.learned || '') + (e.take ? '\nIts take: ' + e.take : ''));
+    el.querySelector('p').style.whiteSpace = 'pre-wrap';
+    for (const s of (e.sources || []).slice(0, 3)) {
+      if (!/^https?:\/\//.test(s.url || '')) continue;
+      const a = document.createElement('a'); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = '↗ ' + (s.title || s.url); a.style.cssText = 'display:block;font-size:11px;color:#63e6ed;margin-top:4px;overflow-wrap:anywhere';
+      el.append(a);
+    }
+  }
+  for (const d of (snap.past_days || []).slice().reverse()) if ((d.did || []).length) card(box, 'Earlier: ' + d.date, d.did.join('; '));
+}
+
 function renderMemoryLive() {
   const box = $('memory'), items = memories.filter(x => x.kind !== 'thought').slice(-20).reverse();
   box.replaceChildren();
   if (!items.length) card(box, 'No memories yet', 'Conversations, things it said and summaries show up here.');
-  const names = {conversation: 'Conversation', said: 'It messaged you', summary: 'Looking back', project: 'Finished an investigation'};
+  const names = {activity: 'Its own time', conversation: 'Conversation', said: 'It messaged you', summary: 'Looking back', project: 'Finished an investigation'};
   for (const x of items)
     card(box, (names[x.kind] || x.kind) + (x.time ? ' · ' + x.time : ''),
       x.text.replace(/^The human said: /, 'You: ').replace('\nI replied: ', '\nCurio: '));
@@ -694,7 +727,7 @@ async function livePoll() {
     $('stage').classList.toggle('night', !!d.resting);
     showEmotion(d.emotion);
     if (d.ready) {
-      renderProject(d.project); renderBooks(d.books || []); renderDeco(d.done || []); renderMind();
+      renderProject(d.project); renderBooks(d.books || []); renderDeco(d.done || []); renderMind(); renderDay();
       renderNote(d.note); renderKeeps(d.collection || []); renderWeather(d.weather);
     }
     let fresh = false;
@@ -707,13 +740,14 @@ async function livePoll() {
         if (m.history || !busy) addChat('You', parts[0].replace(/^The human said: /, ''), m.time);
         addChat(nameShown(), parts.slice(1).join(sep) || m.text, m.time, m.drawing); busy = false;
       } else if (m.kind === 'said') {
-        addChat(nameShown(), m.text, m.time);
+        addChat(nameShown(), m.text, m.time, m.drawing);
         if (!m.history && $('auto').checked) setAct('talking');
       } else if (m.kind === 'thought') {
         if (m.headline) { latestRead = m.headline; addThought(m.text, 'Read: ' + m.headline); }
         else if (m.mode === 'play') { latestPlay = m.play || 'game'; addThought(m.text, 'Playing: ' + latestPlay); }
         else addThought(m.text, m.mode === 'project' ? 'Investigation step' : (m.mode ? m.mode[0].toUpperCase() + m.mode.slice(1) : 'Thought'));
-      } else if (m.kind === 'summary') addThought(m.text, 'Looking back');
+      } else if (m.kind === 'activity') addThought(m.text, m.mode === 'plan' ? 'Planned its day' : 'Spent time on: ' + (m.activity || m.mode));
+      else if (m.kind === 'summary') addThought(m.text, 'Looking back');
       else if (m.kind === 'project') addThought(m.text, 'Finished an investigation');
       memories.push(m); fresh = true;
     }

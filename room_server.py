@@ -54,6 +54,8 @@ def memory_event(m, history=False):
         extra["play"] = m["play"]
     if m.get("drawing"):
         extra["drawing"] = m["drawing"]
+    if m.get("activity"):
+        extra["activity"] = m["activity"]
     event(m["kind"], m["text"], **extra)
 
 
@@ -287,6 +289,16 @@ def snapshot():
         "days_known": mind.days_known(st),
         "growth": mind.GROWTH[min(st.get("growth", 0), len(mind.GROWTH) - 1)]["name"],
         "lists": {k: v[:30] for k, v in st.get("lists", {}).items()},
+        "day": {"date": (st.get("day") or {}).get("date", ""),
+                "plan": [{k: it.get(k) for k in ("kind", "what", "why", "status", "outcome", "hobby")}
+                         for it in (st.get("day") or {}).get("plan", [])]},
+        "doing": st.get("current_activity", ""),
+        "hobbies": [{"name": k, **{x: v.get(x) for x in ("sessions", "enjoy", "level", "streak", "favorite", "status", "since")}}
+                    for k, v in st.get("hobbies", {}).items()],
+        "notebook": [{k: e.get(k) for k in ("topic", "when", "learned", "take", "sources", "searched")}
+                     for e in st.get("notebook", [])[-8:]],
+        "saved": len([x for x in st.get("shelf", []) if not x.get("shared")]),
+        "past_days": st.get("days", [])[-5:],
     }
 
 
